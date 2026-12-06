@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Regain · Home screen widgets</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:#050605;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#F4F6F2}
+body{display:flex;justify-content:center;align-items:center;min-height:100vh;padding:24px 0;box-sizing:border-box}
+.phone{width:390px;height:844px;border-radius:48px;overflow:hidden;position:relative;box-shadow:0 0 0 10px #1A1B1A,0 40px 90px rgba(0,0,0,.6);
+ background:radial-gradient(120% 70% at 20% 0%,#2A4A22 0%,#132011 45%,#0B100A 100%)}
+@media (max-width:430px){body{padding:0}.phone{width:100vw;height:100dvh;border-radius:0;box-shadow:none}}
+@media (min-width:431px) and (max-height:900px){.phone{height:calc(100vh - 48px)}}
+.status{display:flex;justify-content:space-between;align-items:center;padding:16px 30px 0;font-size:15px;font-weight:700}
+.screen{padding:26px 26px 0;display:grid;grid-template-columns:repeat(4,1fr);gap:24px 0;justify-items:center}
+.w{background:rgba(20,21,20,.92);border-radius:24px;box-sizing:border-box;position:relative;box-shadow:0 10px 30px -12px rgba(0,0,0,.6)}
+.wl{font-size:11px;font-weight:600;color:rgba(244,246,242,.85);text-align:center;margin-top:6px}
+.small{width:156px;height:156px;padding:12px}
+.medium{width:338px;height:184px;padding:16px 16px 14px;display:flex;flex-direction:column;justify-content:space-between}
+.app{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;font-weight:600;color:rgba(244,246,242,.9)}
+.app i{width:58px;height:58px;border-radius:15px;display:flex;align-items:center;justify-content:center}
+.dock{position:absolute;left:14px;right:14px;bottom:16px;height:86px;border-radius:32px;background:rgba(40,46,38,.55);display:flex;justify-content:space-around;align-items:center}
+.dock i{width:58px;height:58px;border-radius:15px;display:flex;align-items:center;justify-content:center}
+.dots{position:absolute;left:0;right:0;bottom:116px;display:flex;justify-content:center;gap:7px}
+.dots span{width:7px;height:7px;border-radius:4px;background:rgba(255,255,255,.35)}.dots span:first-child{background:#fff}
+</style>
+</head>
+<body>
+<div class="phone">
+<div class="status"><span>12:20</span><span style="letter-spacing:2px">●●● ▮</span></div>
+
+<div class="screen">
+ <!-- Medium widget: timeline (spans 4 columns) -->
+ <div style="grid-column:1/-1">
+  <div class="w medium" role="img" aria-label="Regain widget: 2 hours 5 minutes focused of a 6 hour goal, today's timeline, next session Evening Study at 6 PM">
+   <div style="display:flex;justify-content:space-between;align-items:flex-start">
+    <div>
+     <div style="font-size:11px;font-weight:600;color:#8C918A">Today's focus</div>
+     <div style="display:flex;align-items:baseline;gap:6px;margin-top:2px"><span style="font-size:28px;font-weight:800;letter-spacing:-1px;color:#9BEA7B">2h 05m</span><span style="font-size:12px;color:#8C918A">of 6h</span></div>
+    </div>
+    <div style="text-align:right">
+     <div style="font-size:11px;font-weight:600;color:#8C918A">Distracted</div>
+     <div style="font-size:16px;font-weight:800;color:#F2A65A;margin-top:4px">2h 00m</div>
+    </div>
+   </div>
+   <svg id="tl" width="306" height="56" viewBox="0 0 306 56" style="display:block;overflow:visible"></svg>
+   <div style="display:flex;justify-content:space-between;align-items:center;margin-top:2px">
+    <div style="display:flex;align-items:center;gap:7px;font-size:12px;color:#C9CDC7"><span style="width:8px;height:8px;border-radius:2px;border:1.5px solid #A8EC8C"></span>Evening Study · 6:00 PM</div>
+    <span style="width:30px;height:30px;border-radius:15px;background:linear-gradient(145deg,#A6F089,#74D35A 50%,#3F9A2E);display:flex;align-items:center;justify-content:center;color:#F6F9F1"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg></span>
+   </div>
+  </div>
+  <div class="wl">Regain</div>
+ </div>
+
+ <!-- Small widget: ring (spans 2 columns) -->
+ <div style="grid-column:1/3">
+  <div class="w small" role="img" aria-label="Regain widget: 24-hour ring, 2 hours 5 minutes focused">
+   <svg width="132" height="132" viewBox="0 0 330 330" style="display:block">
+    <g id="ring"></g>
+   </svg>
+   <div style="position:absolute;inset:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
+    <span style="font-size:20px;font-weight:800;letter-spacing:-.6px;color:#9BEA7B;line-height:1">2h05</span>
+    <span style="font-size:10px;font-weight:600;color:#8C918A;margin-top:3px">focused</span>
+   </div>
+  </div>
+  <div class="wl">Regain</div>
+ </div>
+
+ <!-- app icons fill the other two columns, two rows -->
+ <div style="grid-column:3/5;display:grid;grid-template-columns:1fr 1fr;gap:22px 16px;justify-items:center;justify-self:center;align-content:start;padding-top:4px">
+  <div class="app"><i style="background:#F6F9F1;color:#1F3A14"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12"/><path d="M6 21h12"/><path d="M7 3c0 5 10 5 10 9s-10 4-10 9"/><path d="M17 3c0 5-10 5-10 9s10 4 10 9"/></svg></i>Regain</div>
+  <div class="app"><i style="background:#E9EDF2;color:#3A4250"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18"/><path d="M8 3v4"/><path d="M16 3v4"/></svg></i>Calendar</div>
+  <div class="app"><i style="background:#F7D774;color:#5A4708"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7"/></svg></i>Notes</div>
+  <div class="app"><i style="background:#2B2E2B;color:#C9CDC7"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i>Clock</div>
+ </div>
+</div>
+
+<div class="dots"><span></span><span></span></div>
+<div class="dock">
+ <i style="background:#6FD06A;color:#fff"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/></svg></i>
+ <i style="background:#4D9BF0;color:#fff"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></i>
+ <i style="background:#5FCB72;color:#fff"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H8l-4 4z"/></svg></i>
+ <i style="background:#F2F2F2;color:#333"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="12" rx="3"/><circle cx="12" cy="13" r="3"/><path d="M9 7l1.5-2h3L15 7"/></svg></i>
+</div>
+</div>
+
+<script>
+/* same sample day as the home prototype, in minutes from midnight */
+var SEG=[[0,30,'w'],[420,35,'w'],[455,15,'o'],[538,62,'f'],[600,40,'w'],[640,15,'o'],[660,63,'f'],[725,15,'w']];
+var COL={f:'#9BEA7B',w:'#F2A65A',o:'#2D4B27'}, NOW=740, PLAN=[1080,120], NS='http://www.w3.org/2000/svg';
+function mk(parent,n,a){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);parent.appendChild(e);return e;}
+
+/* timeline widget */
+var tl=document.getElementById('tl'), W=306, BH=22, x=function(m){return m/1440*W;};
+var clip=mk(tl,'clipPath',{id:'tc'}); mk(clip,'rect',{x:0,y:8,width:W,height:BH,rx:8});
+mk(tl,'rect',{x:0,y:8,width:W,height:BH,rx:8,fill:'#222522'});
+var g=mk(tl,'g',{'clip-path':'url(#tc)'});
+mk(g,'rect',{x:0,y:8,width:x(NOW),height:BH,fill:'#2A2D2A'});
+SEG.forEach(function(s){mk(g,'rect',{x:x(s[0]),y:8,width:Math.max(1.5,x(s[1])),height:BH,fill:COL[s[2]]});});
+mk(g,'rect',{x:x(PLAN[0])+1,y:9,width:x(PLAN[1])-2,height:BH-2,rx:6,fill:'none',stroke:'#A8EC8C','stroke-width':1.5,'stroke-dasharray':'3 2.5'});
+mk(tl,'line',{x1:x(NOW),x2:x(NOW),y1:3,y2:BH+13,stroke:'#F4F6F2','stroke-width':2,'stroke-linecap':'round'});
+mk(tl,'circle',{cx:x(NOW),cy:3,r:3,fill:'#F4F6F2'});
+[[0,'12 AM','start'],[360,'6 AM','middle'],[720,'12 PM','middle'],[1080,'6 PM','middle'],[1440,'12 AM','end']].forEach(function(t){var e=mk(tl,'text',{x:x(t[0]),y:50,'font-size':9.5,'font-weight':600,fill:'#6F746D','text-anchor':t[2],'font-family':'Plus Jakarta Sans, system-ui, sans-serif'});e.textContent=t[1];});
+
+/* ring widget: the home ring, scaled down */
+var P='M165 20 H240 A70 70 0 0 1 310 90 V240 A70 70 0 0 1 240 310 H90 A70 70 0 0 1 20 240 V90 A70 70 0 0 1 90 20 Z', r=document.getElementById('ring');
+mk(r,'path',{d:P,fill:'none',stroke:'#222522','stroke-width':46});
+mk(r,'path',{d:P,fill:'none',stroke:'#A8EC8C','stroke-opacity':.55,'stroke-width':6,pathLength:1440,'stroke-dasharray':PLAN[1]+' 1440','stroke-dashoffset':-PLAN[0]});
+SEG.forEach(function(s){mk(r,'path',{d:P,fill:'none',stroke:COL[s[2]],'stroke-width':46,pathLength:1440,'stroke-dasharray':s[1]+' 1440','stroke-dashoffset':-s[0]});});
+var dot=mk(r,'circle',{cx:0,cy:0,r:15,fill:'#F4F6F2',stroke:'#141514','stroke-width':6});
+var tmp=mk(r,'path',{d:P,fill:'none',stroke:'none'}), pp=tmp.getPointAtLength(tmp.getTotalLength()*NOW/1440); dot.setAttribute('cx',pp.x); dot.setAttribute('cy',pp.y);
+</script>
+</body>
+</html>

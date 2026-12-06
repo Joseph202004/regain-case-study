@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Regain Home</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;min-height:100%;background:#050605}
+body{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px 0;box-sizing:border-box}
+.phone{position:relative;overflow:clip !important}
+.sheet-wrap{position:absolute;inset:0;z-index:10;pointer-events:none}
+.sheet-wrap.open{pointer-events:auto}
+.backdrop{position:absolute;inset:0;background:rgba(5,6,5,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;transition:opacity .28s ease}
+.sheet-wrap.open .backdrop{opacity:1}
+.sheet{position:absolute;left:0;right:0;bottom:0;color:#F4F6F2;font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:#161716;border-top:1px solid #262826;border-radius:32px 32px 0 0;padding:10px 16px 20px;display:flex;flex-direction:column;gap:12px;transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+.sheet-wrap.open .sheet{transform:none}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:24px;background:#1F211F}
+.seg button{height:44px;border:0;border-radius:20px;background:transparent;color:#F4F6F2;font-size:15px;font-weight:600}
+.seg button[aria-selected="true"]{background:rgba(155,234,123,.16);color:#9BEA7B}
+.rows{border-radius:22px;background:#1F211F;padding:0 18px}
+.panels{display:grid}
+.panels>[data-panel]{grid-area:1/1;align-self:start}
+.panels>[data-panel][hidden]{visibility:hidden;pointer-events:none}
+.panels>[data-panel][hidden]:not([style]){display:block !important}
+.row{display:flex;align-items:center;justify-content:space-between;min-height:56px;gap:12px;border-bottom:1px solid #2A2D2A;font-size:15px;font-weight:500}
+.row:last-child{border-bottom:0}
+.row button.val{border:0;background:transparent;color:#8C918A;font-size:15px;display:flex;align-items:center;gap:4px;padding:8px 0;min-height:44px}
+.stepper{display:flex;align-items:center;gap:4px;border-radius:20px;background:#2A2D2A;padding:2px}
+.stepper button{width:40px;height:40px;border:0;border-radius:18px;background:transparent;color:#F4F6F2;font-size:20px;display:flex;align-items:center;justify-content:center}
+.stepper span{min-width:20px;text-align:center;font-weight:600}
+.wheel{position:relative;height:120px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-radius:22px;background:#1F211F;overflow:hidden}
+.wheel-hl{position:absolute;left:10px;right:10px;top:45px;height:30px;border-radius:12px;background:#2C302C}
+.wcol{position:relative}
+.wlist{position:relative;height:120px;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;padding:45px 0;box-sizing:border-box;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 30%,#000 70%,transparent);outline:none}
+.wlist::-webkit-scrollbar{display:none}
+.wlist div{height:30px;line-height:30px;scroll-snap-align:center;text-align:right;padding-right:56%;font-size:18px;font-variant-numeric:tabular-nums;color:#8C918A;transition:color .15s}
+.wlist div.on{color:#F4F6F2;font-weight:600}
+.wunit{position:absolute;top:45px;left:47%;line-height:30px;font-size:14px;font-weight:600;pointer-events:none}
+.wtick{position:absolute;right:14px;top:47px;width:26px;height:26px;border-radius:13px;border:0;background:#9BEA7B;color:#14260E;display:flex;align-items:center;justify-content:center;z-index:2;padding:0}
+.wtick:active{transform:scale(.92)}
+.wheel[hidden],.row[hidden]{display:none !important}
+.exp{padding:0 0 12px;margin:0 -8px}
+.exp .wheel{background:#191B19}
+.exp .wheel.one{grid-template-columns:minmax(0,1fr)}
+.exp .wheel:not(.one) .wlist div{padding-right:66%}
+.exp .wheel:not(.one) .wunit{left:37%}
+.row.open button.val{color:#9BEA7B}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{position:relative;overflow:hidden;height:150px;border-radius:24px;border:0;padding:16px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;color:#F4F6F2}
+.phone{border-radius:44px;overflow:hidden;box-shadow:0 0 0 10px #1b1c1b,0 30px 80px rgba(0,0,0,.6)}
+@media (max-width:430px){body{padding:0;align-items:flex-start}.phone{border-radius:0;box-shadow:none;width:100vw}.phone>.scroll{width:100vw !important;height:100vh !important;height:100dvh !important}}
+@media (min-width:431px) and (max-height:900px){.phone>.scroll{height:calc(100vh - 48px) !important}}
+.sheet{box-sizing:border-box;max-height:calc(100% - 24px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.sheet::-webkit-scrollbar{display:none}
+.sheet>*{flex-shrink:0}
+#continue{position:sticky;bottom:0;z-index:3;box-shadow:0 -14px 18px 6px #161716}
+a{color:#74D35A}a:hover{color:#9BE584}
+button{font-family:inherit;cursor:pointer}
+.scroll::-webkit-scrollbar{display:none}
+
+.session{position:absolute;inset:0;z-index:20;background:#0D0E0D;color:#F4F6F2;font-family:'Plus Jakarta Sans',system-ui,sans-serif;display:flex;flex-direction:column;padding:20px 20px 28px;box-sizing:border-box;opacity:0;transform:translateY(24px);pointer-events:none;transition:opacity .3s,transform .3s}
+.session.open{opacity:1;transform:none;pointer-events:auto}
+.session .top{display:flex;align-items:center;justify-content:space-between}
+.session .icb{width:44px;height:44px;border-radius:22px;border:0;background:#1A1B1A;color:#C9CDC7;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.session .chip{font-size:13px;font-weight:700;color:#C9CDC7;background:#1A1B1A;padding:9px 14px;border-radius:20px}
+.session .ringbox{position:relative;width:290px;height:290px;margin:34px auto 0}
+.session .ringbox svg{transform:rotate(-90deg)}
+.session .ctr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.session .st{font-size:14px;font-weight:600;color:#8C918A}
+.session .tm{font-size:60px;font-weight:800;letter-spacing:-2px;font-variant-numeric:tabular-nums;line-height:1.1;margin:4px 0}
+.session .sub{font-size:13px;color:#8C918A}
+.session .dots{display:flex;gap:6px;justify-content:center;margin-top:18px;min-height:8px}
+.session .dots i{width:22px;height:6px;border-radius:3px;background:#2A2D2A}
+.session .dots i.d{background:#4C9A3A}.session .dots i.c{background:#9BEA7B}
+.session .msg{text-align:center;font-size:15px;font-weight:600;color:#C9CDC7;margin:22px 0 0}
+.session .card{display:flex;align-items:center;gap:12px;background:#141514;border-radius:22px;padding:14px 16px;margin-top:auto}
+.session .apps{display:flex}.session .apps span{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#0D0E0D;margin-left:-6px;border:2px solid #141514}
+.session .apps span:first-child{margin-left:0}
+.session .ctrls{display:flex;gap:12px;margin-top:14px}
+.session .ctrls button{flex:1;height:60px;border-radius:30px;border:0;font:700 17px 'Plus Jakarta Sans',system-ui,sans-serif;cursor:pointer}
+.session .pause{background:#1F211F;color:#F4F6F2}
+.session .end{background:#F6F9F1;color:#1F3A14}
+.session .lock{display:none;align-items:center;justify-content:center;gap:8px;height:60px;border-radius:30px;background:#16281A;color:#9BEA7B;font-size:14px;font-weight:700;margin-top:14px}
+.session.ultra .lock{display:flex}.session.ultra .ctrls{display:none}
+.session .done{position:absolute;inset:0;background:#0D0E0D;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px;box-sizing:border-box}
+.session.fin .done{display:flex}
+.session .badge{width:96px;height:96px;border-radius:48px;background:#9BEA7B;color:#14260E;display:flex;align-items:center;justify-content:center}
+.session .done h2{font-size:28px;font-weight:800;margin:24px 0 6px;letter-spacing:-.5px}
+.session .done p{font-size:15px;color:#8C918A;margin:0;line-height:1.5}
+.session .done .row2{display:flex;gap:10px;margin-top:26px;width:100%}
+.session .done .row2 div{flex:1;background:#141514;border-radius:18px;padding:14px 0}
+.session .done .row2 b{display:block;font-size:20px}.session .done .row2 small{font-size:12px;color:#8C918A}
+.session .home{width:100%;height:60px;border-radius:30px;border:0;background:#F6F9F1;color:#1F3A14;font:700 17px 'Plus Jakarta Sans',system-ui,sans-serif;margin-top:auto;cursor:pointer}
+
+.detail{position:absolute;inset:0;z-index:15;background:#0D0E0D;color:#F4F6F2;font-family:'Plus Jakarta Sans',system-ui,sans-serif;overflow-y:auto;scrollbar-width:none;transform:translateX(100%);transition:transform .32s cubic-bezier(.2,.8,.2,1);visibility:hidden}
+.detail.open{transform:none;visibility:visible}
+.detail .in{padding:20px 20px 32px;display:flex;flex-direction:column;gap:18px}
+.detail .hd{display:flex;align-items:center;gap:12px}
+.detail .hd h1{font-size:22px;font-weight:800;margin:0;letter-spacing:-.4px;flex:1}
+.detail .back{width:40px;height:40px;border-radius:20px;border:0;background:#1A1B1A;color:#C9CDC7;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.detail .seg3{display:grid;grid-template-columns:repeat(3,1fr);background:#141514;border:1px solid #1F211F;border-radius:16px;padding:4px}
+.detail .seg3 button{height:38px;border:0;border-radius:12px;background:transparent;color:#8C918A;font:600 14px 'Plus Jakarta Sans',system-ui,sans-serif;cursor:pointer;transition:background .2s,color .2s}
+.detail .seg3 button[aria-selected=true]{background:#F6F9F1;color:#1F3A14}
+.detail .strip{display:flex;align-items:flex-end;gap:2px;margin:0 -4px}
+.detail .strip .yr{font-size:11px;font-weight:600;color:#6F746D;line-height:1.5;padding:0 6px 10px 4px}
+.detail .strip button{flex:1;border:0;background:transparent;color:#8C918A;font:600 11px 'Plus Jakarta Sans',system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0 10px;cursor:pointer;position:relative}
+.detail .strip button b{font-size:14px;color:#C9CDC7}
+.detail .strip button.on b,.detail .strip button.on{color:#9BEA7B}
+.detail .strip button.on::after{content:'';position:absolute;left:18%;right:18%;bottom:0;height:3px;border-radius:2px;background:#9BEA7B}
+.detail .strip button:disabled{opacity:.35;cursor:default}
+.detail .ranges{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:0 20px}
+.detail .ranges button{flex:0 0 auto;border:0;background:transparent;color:#8C918A;font:600 13px 'Plus Jakarta Sans',system-ui,sans-serif;padding:6px 12px 12px;position:relative;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.detail .ranges button small{font-size:10px;font-weight:700;letter-spacing:1px;color:#5E635C;text-transform:uppercase}
+.detail .ranges button.on{color:#F4F6F2}
+.detail .ranges button.on::after{content:'';position:absolute;left:12px;right:12px;bottom:0;height:3px;border-radius:2px;background:#9BEA7B}
+.detail .k{font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#6F746D;margin:4px 0 -8px}
+.detail .ttl{font-size:20px;font-weight:800;margin:2px 0 -6px;letter-spacing:-.3px}
+.detail .card{background:#141514;border:1px solid #1F211F;border-radius:24px;padding:20px}
+.detail .big{font-size:40px;font-weight:800;letter-spacing:-1px;text-align:center;line-height:1.1}
+.detail .big small{font-size:22px;font-weight:700;color:#C9CDC7;margin:0 4px 0 1px}
+.detail .cap{font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#6F746D;text-align:center;margin-bottom:6px}
+.detail .pairs{display:flex;justify-content:center;gap:26px;margin-top:14px;font-size:14px;font-weight:600;color:#C9CDC7}
+.detail .pairs i{display:inline-block;width:8px;height:8px;border-radius:4px;margin-right:7px;vertical-align:1px}
+.detail .legend{display:flex;justify-content:center;gap:16px;font-size:11px;font-weight:600;color:#8C918A;margin-top:14px}
+.detail .legend i{display:inline-block;width:7px;height:7px;border-radius:4px;margin-right:6px}
+.detail .stats{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:0 20px}
+.detail .stat{flex:0 0 132px;background:#141514;border:1px solid #1F211F;border-radius:18px;padding:14px 16px}
+.detail .stat span{display:block;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#6F746D}
+.detail .stat b{display:block;font-size:22px;font-weight:800;margin-top:6px;letter-spacing:-.4px}
+.detail .sess{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #1F211F}
+.detail .sess:first-child{border-top:0;padding-top:0}.detail .sess:last-child{padding-bottom:0}
+.detail .sess .dot{width:10px;height:36px;border-radius:5px;background:#9BEA7B;flex-shrink:0}
+.detail .tip{font-size:12px;font-weight:600;color:#C9CDC7;background:#1F211F;border-radius:10px;padding:8px 12px;margin-bottom:12px;min-height:16px}
+.detail svg text{font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+.detail .wtip{position:absolute;transform:translate(-50%,calc(-100% - 8px));background:#2A2D2A;border-radius:12px;padding:8px 12px;display:flex;flex-direction:column;gap:1px;pointer-events:none;box-shadow:0 8px 20px rgba(0,0,0,.45);white-space:nowrap;z-index:2}
+.detail .wtip span{font-size:10px;font-weight:600;color:#A9AEA7}.detail .wtip b{font-size:15px;font-weight:800;color:#F4F6F2}.detail .wtip em{font-style:normal;font-size:10px;font-weight:600;color:#9BEA7B}
+</style>
+</head>
+<body>
+<div class="phone">
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 20px 20px 0; display: flex; flex-direction: column; gap: 18px; background: #0D0E0D; color: #F4F6F2; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; overflow-y: auto; scrollbar-width: none" class="scroll">
+
+<div style="display: flex; align-items: center; justify-content: space-between; height: 48px">
+<button aria-label="Profile" style="width: 44px; height: 44px; border-radius: 22px; border: 1px solid #2A2C2A; background: #161716; color: #F4F6F2; display: flex; align-items: center; justify-content: center; padding: 0">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 4-6 8-6s8 2 8 6"></path></svg>
+</button>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 2px">
+<span style="font-size: 14px; font-weight: 600; color: #C9CDC7">Sun, 6 Dec · 12:20 PM</span>
+</div>
+<button aria-label="Usage stats" style="width: 44px; height: 44px; border-radius: 22px; border: 1px solid #2A2C2A; background: #161716; color: #F4F6F2; display: flex; align-items: center; justify-content: center; padding: 0">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"></path><path d="M10 20V4"></path><path d="M16 20v-7"></path><path d="M22 20H2"></path></svg>
+</button>
+</div>
+
+<section aria-label="Today's focus" style="border-radius: 28px; background: #141514; border: 1px solid #1F211F; padding: 14px 14px 14px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 2px 4px 0">
+<h2 style="margin: 0; font-size: 15px; font-weight: 700">Today's focus</h2>
+<a href="#" aria-label="Focus details" style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; color: #8C918A; margin-right: -6px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></a>
+</div>
+<div style="position: relative; width: 300px; height: 300px; align-self: center">
+<svg width="300" height="300" viewBox="0 0 330 330" style="position: absolute; left: 0; top: 0" aria-hidden="true">
+<path d="M165 20 H240 A70 70 0 0 1 310 90 V240 A70 70 0 0 1 240 310 H90 A70 70 0 0 1 20 240 V90 A70 70 0 0 1 90 20 Z" fill="none" stroke="#222522" stroke-width="42"></path>
+<path d="M165 20 H240 A70 70 0 0 1 310 90 V240 A70 70 0 0 1 240 310 H90 A70 70 0 0 1 20 240 V90 A70 70 0 0 1 90 20 Z" pathLength="1440" fill="none" stroke="#A8EC8C" stroke-opacity="0.55" stroke-width="6" stroke-linecap="round" stroke-dasharray="120 1440" stroke-dashoffset="-1080" data-op="plan" style="transition: opacity .2s"></path>
+<path d="M165 20 H240 A70 70 0 0 1 310 90 V240 A70 70 0 0 1 240 310 H90 A70 70 0 0 1 20 240 V90 A70 70 0 0 1 90 20 Z" pathLength="1440" fill="none" stroke="#F2A65A" stroke-width="42" stroke-dasharray="30 1440" stroke-dashoffset="0" data-op="waste" style="transition: opacity .2s"></path>
+<path d="M165 20 H240 A70 70 0 0 1 310 90 V240 A70 70 0 0 1 240 310 H90 A70 70 0 0 1 20 240 V90 A70 70 0 0 1 90 20 Z" pathLength="1440" fill="none" stroke="#F2A65A" stroke-width="42" stroke-dasharray="33 1440" stroke-dashoffset="-420" data-op="waste" style="transition: opacity .2s"></path>
+<path d="M165 20 H240 A70 70 0 0 1 310 90 V240 A70 70 0 0 1 240 310 H90 A70 70 0 0 1 20 240 V90 A70 70 0 0 1 90 20 Z" pathLength="1440" fill="none" stroke="#F2A65A" stroke-width="42" stroke-dasharray="38 1440" stroke-dashoffset="-600" data-op="waste" style="transition: opacity .2s"></path>
+<path d="M165 20 H240 A70 70 0 0 1 310 90 V240 A70 70 0 0 1 240 310 H90 A70 70 0 0 1 20 240 V90 A70 70 0 0 1 90 20 Z" pathLength="1440" fill="none" stroke="#F2A65A" stroke-width="42" stroke-dasharray="15 1440" stroke-dashoffset="-725" data-op="waste" style="transition: opacity .2s"></path>
+<path d="M165 20 H240 A70 70 0 0 1 310 90 V240 A70 70 0 0 1 240 310 H90 A70 70 0 0 1 20 240 V90 A70 70 0 0 1 90 20 Z" pathLength="1440" fill="none" stroke="#2D4B27" stroke-width="42" stroke-dasharray="15 1440" stroke-dashoffset="-455" data-op="other" style="transition: opacity .2s"></path>
+<path d="M165 20 H240 A70 70 0 0 1 310 90 V240 A70 70 0 0 1 240 310 H90 A70 70 0 0 1 20 240 V90 A70 70 0 0 1 90 20 Z" pathLength="1440" fill="none" stroke="#2D4B27" stroke-width="42" stroke-dasharray="15 1440" stroke-dashoffset="-640" data-op="other" style="transition: opacity .2s"></path>
+<path d="M165 20 H240 A70 70 0 0 1 310 90 V240 A70 70 0 0 1 240 310 H90 A70 70 0 0 1 20 240 V90 A70 70 0 0 1 90 20 Z" pathLength="1440" fill="none" stroke="#9BEA7B" stroke-width="42" stroke-dasharray="60 1440" stroke-dashoffset="-540" data-op="focus" style="transition: opacity .2s"></path>
+<path d="M165 20 H240 A70 70 0 0 1 310 90 V240 A70 70 0 0 1 240 310 H90 A70 70 0 0 1 20 240 V90 A70 70 0 0 1 90 20 Z" pathLength="1440" fill="none" stroke="#9BEA7B" stroke-width="42" stroke-dasharray="63 1440" stroke-dashoffset="-660" data-op="focus" style="transition: opacity .2s"></path>
+<path d="M165 60 H222 A48 48 0 0 1 270 108 V222 A48 48 0 0 1 222 270 H108 A48 48 0 0 1 60 222 V108 A48 48 0 0 1 108 60 Z" pathLength="1440" fill="none" stroke="#343634" stroke-width="5" stroke-dasharray="3 57" stroke-dashoffset="1.5"></path>
+<path d="M165 60 H222 A48 48 0 0 1 270 108 V222 A48 48 0 0 1 222 270 H108 A48 48 0 0 1 60 222 V108 A48 48 0 0 1 108 60 Z" pathLength="1440" fill="none" stroke="#8C918A" stroke-width="9" stroke-dasharray="5 355" stroke-dashoffset="2.5"></path>
+<text x="165" y="82" text-anchor="middle" font-size="9" font-weight="600" fill="#8C918A" font-family="Plus Jakarta Sans, system-ui, sans-serif">12 AM</text>
+<text x="256" y="168" text-anchor="end" font-size="9" font-weight="600" fill="#8C918A" font-family="Plus Jakarta Sans, system-ui, sans-serif">6 AM</text>
+<text x="165" y="256" text-anchor="middle" font-size="9" font-weight="600" fill="#8C918A" font-family="Plus Jakarta Sans, system-ui, sans-serif">12 PM</text>
+<text x="74" y="168" text-anchor="start" font-size="9" font-weight="600" fill="#8C918A" font-family="Plus Jakarta Sans, system-ui, sans-serif">6 PM</text>
+<circle cx="150.6" cy="310" r="13" fill="#F4F6F2" stroke="#141514" stroke-width="5"></circle>
+</svg>
+<div style="position: absolute; left: 75px; top: 82px; width: 150px; height: 136px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center">
+<span id="cLabel" style="font-size: 12px; font-weight: 500; color: #8C918A"></span>
+<span style="font-size: 32px; font-weight: 800; letter-spacing: -1px; line-height: 1.05; color: #9BEA7B" id="cValue"></span>
+<span style="font-size: 12px; color: #B4B8B2; line-height: 1.35; white-space: pre-line" id="cSub"></span>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<button aria-pressed="false" data-pick="focus" style="min-height: 44px; border-radius: 16px; border: 1.5px solid transparent; background: transparent; color: #F4F6F2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 8px 10px; text-align: center">
+<span style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #8C918A"><span style="width: 8px; height: 8px; border-radius: 4px; background: #9BEA7B"></span>Focused</span>
+</button>
+<button aria-pressed="false" data-pick="waste" style="min-height: 44px; border-radius: 16px; border: 1.5px solid transparent; background: transparent; color: #F4F6F2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 8px 10px; text-align: center">
+<span style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #8C918A"><span style="width: 8px; height: 8px; border-radius: 4px; background: #F2A65A"></span>Distracted</span>
+</button>
+<button aria-pressed="false" data-pick="other" style="min-height: 44px; border-radius: 16px; border: 1.5px solid transparent; background: transparent; color: #F4F6F2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 8px 10px; text-align: center">
+<span style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #8C918A"><span style="width: 8px; height: 8px; border-radius: 4px; background: #2D4B27; box-shadow: inset 0 0 0 1px #4A6B43"></span>Other</span>
+</button>
+</div>
+</section>
+
+<a href="#" aria-label="Screen time 4h 35m, open details" style="display: flex; flex-direction: column; gap: 16px; padding: 20px 20px 22px 22px; border-radius: 24px; background: #141514; border: 1px solid #1F211F; color: #F4F6F2; text-decoration: none">
+<div style="display: flex; align-items: center; justify-content: space-between">
+<div style="display: flex; align-items: baseline; gap: 8px">
+<span style="font-size: 21px; font-weight: 800; letter-spacing: -0.5px">4h 35m</span>
+<span style="font-size: 14px; color: #8C918A">Screen Time</span>
+</div>
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8C918A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>
+</div>
+<div style="display: flex; gap: 5px"><span data-op="focus" style="flex: 125 1 0; height: 7px; border-radius: 4px; background: #9BEA7B; transition: opacity .2s"></span><span data-op="waste" style="flex: 120 1 0; height: 7px; border-radius: 4px; background: #F2A65A; transition: opacity .2s"></span><span data-op="other" style="flex: 30 1 0; height: 7px; border-radius: 4px; background: #2D4B27; transition: opacity .2s"></span></div>
+</a>
+
+<div style="display: flex; align-items: center; gap: 12px; padding: 20px 20px 20px 22px; border-radius: 24px; background: #141514; border: 1px solid #1F211F">
+<div style="display: flex; flex-direction: column; gap: 5px; flex-grow: 1; min-width: 0">
+<span style="font-size: 15px; font-weight: 600">Evening Study</span>
+<span style="font-size: 13px; color: #8C918A">6:00 – 8:00 PM</span>
+</div>
+<span style="font-size: 12px; font-weight: 600; color: #B4B8B2; padding: 7px 12px; border-radius: 14px; background: #1F211F; white-space: nowrap">in 5h 40m</span>
+</div>
+
+
+
+<div style="position: sticky; bottom: 0; margin: 4px -20px 0; padding: 24px 20px 16px; display: flex; flex-direction: column; gap: 14px; background: linear-gradient(to bottom, rgba(13,14,13,0), #0D0E0D 28%)">
+
+<button id="openSheet" style="height: 64px; border-radius: 32px; border: 0; background: #F6F9F1; color: #1F3A14; display: flex; align-items: center; justify-content: space-between; padding: 0 8px 0 24px">
+<span style="font-size: 17px; font-weight: 700">Start focus</span>
+<span style="width: 48px; height: 48px; border-radius: 24px; background: linear-gradient(145deg, #A6F089 0%, #74D35A 50%, #3F9A2E 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.35); color: #F6F9F1; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"></path></svg>
+</span>
+</button>
+
+<nav aria-label="Main" style="height: 64px; border-radius: 32px; background: #1A1B1A; border: 1px solid #252725; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 6px; box-sizing: border-box">
+<a href="#" aria-current="page" style="border-radius: 26px; background: #2A2C2A; color: #74D35A; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none; font-size: 11px; font-weight: 600">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12"></path><path d="M6 21h12"></path><path d="M7 3c0 5 10 5 10 9s-10 4-10 9"></path><path d="M17 3c0 5-10 5-10 9s10 4 10 9"></path></svg>
+Focus</a>
+<a href="#" style="border-radius: 26px; color: #C9CDC7; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none; font-size: 11px; font-weight: 600">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18"></path><path d="M8 3v4"></path><path d="M16 3v4"></path></svg>
+Schedule</a>
+<a href="#" style="border-radius: 26px; color: #C9CDC7; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none; font-size: 11px; font-weight: 600">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5"></path><circle cx="17" cy="9" r="2.5"></circle><path d="M17 14.5c2.5 0 4.5 1.5 4.5 4.5"></path></svg>
+Groups</a>
+</nav>
+</div>
+
+</div>
+<div class="sheet-wrap" id="sheet" aria-hidden="true">
+<div class="backdrop" data-close></div>
+<div class="sheet" role="dialog" aria-modal="true" aria-label="Start focus">
+<button data-close aria-label="Close" style="align-self: center; width: 60px; height: 20px; border: 0; background: transparent; padding: 0; display: flex; align-items: center; justify-content: center"><span style="width: 40px; height: 5px; border-radius: 3px; background: #3A3D3A"></span></button>
+<div class="seg" role="tablist">
+<button role="tab" data-mode="timer" aria-selected="true">Timer</button>
+<button role="tab" data-mode="stopwatch" aria-selected="false">Stopwatch</button>
+<button role="tab" data-mode="pomodoro" aria-selected="false">Pomodoro</button>
+</div>
+<div class="panels">
+<div data-panel="timer" style="display: flex; flex-direction: column; gap: 10px">
+<div class="wheel" id="wheel" role="group" aria-label="Focus duration">
+<div class="wheel-hl"></div>
+<button class="wtick" id="wtick" aria-label="Confirm focus time"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></button>
+<div class="wcol"><div class="wlist" id="wh" tabindex="0" aria-label="Hours"><div>0</div><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div></div><span class="wunit">hours</span></div>
+<div class="wcol"><div class="wlist" id="wm" tabindex="0" aria-label="Minutes"><div>0</div><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div><div>8</div><div>9</div><div>10</div><div>11</div><div>12</div><div>13</div><div>14</div><div>15</div><div>16</div><div>17</div><div>18</div><div>19</div><div>20</div><div>21</div><div>22</div><div>23</div><div>24</div><div>25</div><div>26</div><div>27</div><div>28</div><div>29</div><div>30</div><div>31</div><div>32</div><div>33</div><div>34</div><div>35</div><div>36</div><div>37</div><div>38</div><div>39</div><div>40</div><div>41</div><div>42</div><div>43</div><div>44</div><div>45</div><div>46</div><div>47</div><div>48</div><div>49</div><div>50</div><div>51</div><div>52</div><div>53</div><div>54</div><div>55</div><div>56</div><div>57</div><div>58</div><div>59</div></div><span class="wunit">min</span></div>
+</div>
+<div class="rows">
+<div class="row" id="focusRow" hidden><span>Focus time</span><button class="val" id="editFocus" aria-label="Change focus time"><span style="color: #9BEA7B; display: flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span><span id="focusVal" style="color: #F4F6F2; font-weight: 600">25 min</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></button></div>
+<div class="row"><span>Break</span><button class="val"><span data-show="timerBreak">5 min · 5 breaks</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></button></div>
+<div class="row"><span>Subject</span><button class="val" data-subject><span data-show="subject">Study</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></button></div>
+</div>
+</div>
+<div class="rows" data-panel="stopwatch" hidden>
+<div class="row"><span>Total duration</span><span style="color: #8C918A; display: flex; align-items: center; gap: 6px">0 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="M13 6l6 6-6 6"></path></svg> No limit</span></div>
+<div class="row"><span>Break</span><button class="val"><span data-show="swBreak">5 min · 5 breaks</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></button></div>
+<div class="row"><span>Subject</span><button class="val" data-subject><span data-show="subject">Study</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></button></div>
+<div class="row"><span>Check-in</span><button class="val" data-checkin><span data-show="checkin">Every 30 min</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></button></div>
+</div>
+<div class="rows" data-panel="pomodoro" hidden>
+<div class="row"><span>Focus time</span><button class="val" data-wheel="pFocus"><span data-show="pFocus">25 min</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></button></div>
+<div class="row"><span>Short break</span><button class="val"><span data-show="pShort">5 min</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></button></div>
+<div class="row"><span>Rounds</span><div class="stepper"><button data-step="-1" aria-label="Fewer rounds">−</button><span id="rounds">4</span><button data-step="1" aria-label="More rounds">+</button></div></div>
+<div class="row"><span>Long break</span><button class="val"><span data-show="pLong">15 min</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></button></div>
+</div>
+</div>
+<div class="tiles">
+<button class="tile" style="background: #1F211F">
+<span style="display: flex; align-items: center; gap: 8px">
+<span style="width: 34px; height: 34px; border-radius: 10px; background: rgba(155,234,123,.16); color: #9BEA7B; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6l8-3z"></path><rect x="9" y="11" width="6" height="5" rx="1"></rect><path d="M10 11V9.5a2 2 0 0 1 4 0V11"></path></svg></span>
+<span aria-hidden="true" style="display: flex"><span style="width: 26px; height: 26px; border-radius: 8px; background: #3A1F33; color: #F07AC8; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; border: 2px solid #1F211F">I</span><span style="width: 26px; height: 26px; margin-left: -8px; border-radius: 8px; background: #3A1F1F; color: #FF6B6B; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; border: 2px solid #1F211F">Y</span><span style="width: 26px; height: 26px; margin-left: -8px; border-radius: 8px; background: #3A1C1C; color: #E85A5A; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; border: 2px solid #1F211F">N</span></span>
+</span>
+<span style="display: flex; flex-direction: column; gap: 6px; align-items: flex-start">
+<span style="font-size: 12px; font-weight: 600; color: #9BEA7B; padding: 3px 8px; border-radius: 10px; background: rgba(155,234,123,.12)">3 apps</span>
+<span style="font-size: 16px; font-weight: 700">Blocked apps</span>
+</span>
+</button>
+<button class="tile" id="ultra" aria-pressed="false" style="background: #1F211F; transition: background .2s, color .2s">
+<svg aria-hidden="true" width="120" height="150" viewBox="0 0 24 24" fill="currentColor" style="position: absolute; right: -28px; top: 4px; opacity: .12"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"></path></svg>
+<span id="ultraState" style="font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 10px; background: #2A2D2A; color: #8C918A; align-self: flex-start">Off</span>
+<span style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 16px; font-weight: 700">Ultra focus</span>
+<span id="ultraSub" style="font-size: 12px; line-height: 1.35; color: #8C918A">No stopping until the timer ends</span>
+</span>
+</button>
+</div>
+<button id="continue" style="height: 60px; border-radius: 30px; border: 0; background: #F6F9F1; color: #1F3A14; font-size: 17px; font-weight: 700; margin-top: 4px">Start focus</button>
+</div>
+</div>
+<div class="detail" id="detail" role="dialog" aria-label="Today's focus details" aria-hidden="true">
+<div class="in">
+<div class="hd"><button class="back" id="dBack" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><h1>Focus insights</h1></div>
+<div class="seg3" role="tablist"><button role="tab" data-v="day" aria-selected="true">Day</button><button role="tab" data-v="week" aria-selected="false">Week</button><button role="tab" data-v="month" aria-selected="false">Month</button></div>
+<div id="dView" style="display:flex;flex-direction:column;gap:18px"></div>
+</div>
+</div>
+<div class="session" id="session" role="dialog" aria-modal="true" aria-label="Focus session" aria-hidden="true">
+<div class="top">
+<button class="icb" id="sMin" aria-label="Minimise session"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+<span class="chip" id="sChip">Study · Timer</span>
+<span class="icb" aria-hidden="true" style="cursor:default"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+</div>
+<div class="ringbox">
+<svg width="290" height="290" viewBox="0 0 290 290"><circle cx="145" cy="145" r="128" fill="none" stroke="#1F211F" stroke-width="22"/><circle id="sArc" cx="145" cy="145" r="128" fill="none" stroke="#9BEA7B" stroke-width="22" stroke-linecap="round" pathLength="1000" stroke-dasharray="0 1000" style="transition:stroke-dasharray 1s linear"/></svg>
+<div class="ctr"><span class="st" id="sState">Focusing</span><span class="tm" id="sTime">25:00</span><span class="sub" id="sSub">Ends at 12:45 PM</span></div>
+</div>
+<div class="dots" id="sDots"></div>
+<p class="msg" id="sMsg">Phone down. You've got this.</p>
+<div class="card">
+<div class="apps"><span style="background:#E9A0C4">I</span><span style="background:#F08A7E">Y</span><span style="background:#E25B5B">N</span></div>
+<div style="flex:1"><div style="font-size:15px;font-weight:700">3 apps blocked</div><div style="font-size:12px;color:#8C918A;margin-top:2px">Instagram, YouTube, Netflix</div></div>
+</div>
+<div class="ctrls"><button class="pause" id="sPause">Pause</button><button class="end" id="sEnd">End session</button></div>
+<div class="lock"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span id="sLock">Ultra focus on · unlocks at 12:45 PM</span></div>
+<div class="done">
+<div class="badge"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+<h2 id="dTitle">Session complete</h2>
+<p id="dText">25 minutes of Study added to today's ring.</p>
+<div class="row2"><div><b id="dFocus">25m</b><small>This session</small></div><div><b id="dToday">2h 30m</b><small>Focused today</small></div><div><b>0</b><small>App opens</small></div></div>
+<button class="home" id="dHome" style="margin-top:32px">Back to home</button>
+</div>
+</div>
+</div>
+<script>
+var DATA={
+ none:['Focused today','2h 05m','#9BEA7B','of 6h goal'],
+ focus:['Focus sessions','2h 05m','#9BEA7B','9:00–10:00 AM\n11:00 AM–12:05 PM'],
+ waste:['Distracting apps','2h 00m','#F2A65A','YouTube 53m\nInstagram 38m'],
+ other:['Other apps','30m','#7FA675','WhatsApp, Maps, Camera']
+};
+var BORDER={focus:'#9BEA7B',waste:'#F2A65A',other:'#4A6B43'};
+var sel=null;
+function render(){
+ document.querySelectorAll('[data-op]').forEach(function(el){
+  var k=el.getAttribute('data-op');
+  el.style.opacity=k==='plan'?(sel?0.15:1):(!sel||sel===k?1:0.15);
+ });
+ document.querySelectorAll('[data-pick]').forEach(function(b){
+  var k=b.getAttribute('data-pick');
+  b.style.borderColor=sel===k?BORDER[k]:'transparent';
+  b.setAttribute('aria-pressed',sel===k?'true':'false');
+ });
+ var c=DATA[sel||'none'];
+ document.getElementById('cLabel').textContent=c[0];
+ var v=document.getElementById('cValue');v.textContent=c[1];v.style.color=c[2];
+ document.getElementById('cSub').textContent=c[3];
+}
+document.querySelectorAll('[data-pick]').forEach(function(b){
+ b.addEventListener('click',function(){var k=b.getAttribute('data-pick');sel=sel===k?null:k;render();});
+});
+document.querySelectorAll('nav a').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();});});
+render();
+
+var sheet=document.getElementById('sheet'), mode='timer', focusMins=[25,45,60,15], fi=0, rounds=4, ultra=false;
+function sheetText(){
+ var f=focusMins[fi];
+ document.querySelectorAll('[data-show=focus]').forEach(function(e){e.textContent=f+' min';});
+ document.getElementById('rounds').textContent=rounds;
+ document.getElementById('continue').textContent='Start focus';
+ var u=document.getElementById('ultra');
+ u.setAttribute('aria-pressed',ultra);
+ u.style.background=ultra?'#9BEA7B':'#1F211F'; u.style.color=ultra?'#14260E':'#F4F6F2';
+ var st=document.getElementById('ultraState'); st.textContent=ultra?'On':'Off';
+ st.style.background=ultra?'rgba(20,38,14,.15)':'#2A2D2A'; st.style.color=ultra?'#14260E':'#8C918A';
+ document.getElementById('ultraSub').style.color=ultra?'#2D4B27':'#8C918A';
+}
+function setSheet(open){sheet.classList.toggle('open',open);sheet.setAttribute('aria-hidden',!open);}
+document.getElementById('openSheet').addEventListener('click',function(){setSheet(true);});
+document.querySelectorAll('[data-close]').forEach(function(e){e.addEventListener('click',function(){setSheet(false);});});
+document.querySelectorAll('[data-mode]').forEach(function(b){b.addEventListener('click',function(){
+ mode=b.getAttribute('data-mode');
+ document.querySelectorAll('[data-mode]').forEach(function(x){x.setAttribute('aria-selected',x===b);});
+ document.querySelectorAll('[data-panel]').forEach(function(p){p.hidden=p.getAttribute('data-panel')!==mode;});
+ sheetText();
+});});
+document.querySelectorAll('[data-cycle]').forEach(function(b){b.addEventListener('click',function(){fi=(fi+1)%focusMins.length;sheetText();});});
+document.querySelectorAll('[data-step]').forEach(function(b){b.addEventListener('click',function(){rounds=Math.min(8,Math.max(1,rounds+ +b.getAttribute('data-step')));sheetText();});});
+document.getElementById('ultra').addEventListener('click',function(){ultra=!ultra;sheetText();});
+document.getElementById('continue').addEventListener('click',function(){setSheet(false);});
+sheetText();
+
+var fh=0, fm=25, ITEM=30;
+function wheelPick(list, setter){
+ var t;
+ list.addEventListener('scroll',function(){
+  clearTimeout(t);
+  t=setTimeout(function(){
+   var i=Math.round(list.scrollTop/ITEM);
+   [].forEach.call(list.children,function(c,k){c.classList.toggle('on',k===i);});
+   setter(i); sheetText();
+  },60);
+ });
+}
+function wheelSet(){
+ var h=document.getElementById('wh'), m=document.getElementById('wm');
+ h.scrollTop=fh*ITEM; m.scrollTop=fm*ITEM;
+ [].forEach.call(h.children,function(c,k){c.classList.toggle('on',k===fh);});
+ [].forEach.call(m.children,function(c,k){c.classList.toggle('on',k===fm);});
+}
+wheelPick(document.getElementById('wh'),function(i){fh=i;});
+wheelPick(document.getElementById('wm'),function(i){fm=i;});
+document.querySelectorAll('[data-mode]').forEach(function(b){b.addEventListener('click',function(){if(b.getAttribute('data-mode')==='timer')wheelSet();});});
+document.getElementById('openSheet').addEventListener('click',function(){if(mode==='timer')requestAnimationFrame(wheelSet);});
+function timerLabel(){
+ if(!fh&&!fm) return 'Pick a focus time';
+ return 'Start focus';
+}
+var _sheetText=sheetText;
+sheetText=function(){_sheetText(); if(mode==='timer'){var c=document.getElementById('continue');c.textContent=timerLabel();c.disabled=!fh&&!fm;c.style.opacity=(!fh&&!fm)?.5:1;}};
+wheelSet(); sheetText();
+
+var subjects=['Study','Physics','Chemistry','Maths'], si=0, checkins=['Every 30 min','Every 60 min','Off'], ci=0;
+function extraText(){
+ document.querySelectorAll('[data-show=subject]').forEach(function(e){e.textContent=subjects[si];});
+ document.querySelectorAll('[data-show=checkin]').forEach(function(e){e.textContent=checkins[ci];});
+}
+document.querySelectorAll('[data-subject]').forEach(function(b){b.addEventListener('click',function(){si=(si+1)%subjects.length;extraText();});});
+document.querySelectorAll('[data-checkin]').forEach(function(b){b.addEventListener('click',function(){ci=(ci+1)%checkins.length;extraText();});});
+extraText();
+
+function rng(a,b,st){var o=[];for(var i=a;i<=b;i+=(st||1))o.push(i);return o;}
+var V={tBreak:5,tBreaks:5,swBreak:5,swBreaks:5,pFocus:25,pShort:5,pLong:15};
+var WHEELS={
+ timerBreak:[{k:'tBreak',unit:'min',vals:rng(1,30)},{k:'tBreaks',unit:'breaks',vals:rng(1,10)}],
+ swBreak:[{k:'swBreak',unit:'min',vals:rng(1,30)},{k:'swBreaks',unit:'breaks',vals:rng(1,10)}],
+ pFocus:[{k:'pFocus',unit:'min',vals:rng(5,120,5)}],
+ pShort:[{k:'pShort',unit:'min',vals:rng(1,30)}],
+ pLong:[{k:'pLong',unit:'min',vals:rng(5,60,5)}]
+};
+var FMT={
+ timerBreak:function(){return V.tBreak+' min · '+V.tBreaks+' break'+(V.tBreaks>1?'s':'');},
+ swBreak:function(){return V.swBreak+' min · '+V.swBreaks+' break'+(V.swBreaks>1?'s':'');},
+ pFocus:function(){return V.pFocus+' min';},
+ pShort:function(){return V.pShort+' min';},
+ pLong:function(){return V.pLong+' min';}
+};
+function showTimes(){Object.keys(FMT).forEach(function(k){document.querySelectorAll('[data-show='+k+']').forEach(function(e){e.textContent=FMT[k]();});});}
+function closeWheels(){document.querySelectorAll('.exp').forEach(function(e){e.remove();});document.querySelectorAll('.row.open').forEach(function(r){r.classList.remove('open');});}
+var TICK='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>';
+document.querySelectorAll('[data-wheel]').forEach(function(btn){btn.addEventListener('click',function(){
+ var row=btn.closest('.row'), key=btn.getAttribute('data-wheel'), wasOpen=row.classList.contains('open');
+ closeWheels(); if(wasOpen) return;
+ var cols=WHEELS[key];
+ var html='<div class="wheel'+(cols.length===1?' one':'')+'" role="group" aria-label="'+row.firstChild.textContent+'"><div class="wheel-hl"></div><button class="wtick" aria-label="Done">'+TICK+'</button>';
+ cols.forEach(function(c){html+='<div class="wcol"><div class="wlist" tabindex="0" data-k="'+c.k+'">'+c.vals.map(function(v){return '<div>'+v+'</div>';}).join('')+'</div><span class="wunit">'+c.unit+'</span></div>';});
+ html+='</div>';
+ var exp=document.createElement('div'); exp.className='exp'; exp.innerHTML=html;
+ row.classList.add('open'); row.after(exp);
+ exp.querySelector('.wtick').addEventListener('click',closeWheels);
+ exp.querySelectorAll('.wlist').forEach(function(list){
+  var c=cols.filter(function(x){return x.k===list.getAttribute('data-k');})[0];
+  var idx=Math.max(0,c.vals.indexOf(V[c.k]));
+  list.scrollTop=idx*ITEM; list.children[idx].classList.add('on');
+  var tm; list.addEventListener('scroll',function(){clearTimeout(tm);tm=setTimeout(function(){
+   var i=Math.min(c.vals.length-1,Math.round(list.scrollTop/ITEM));
+   [].forEach.call(list.children,function(d,k){d.classList.toggle('on',k===i);});
+   V[c.k]=c.vals[i]; showTimes();
+  },60);});
+ });
+ exp.scrollIntoView({block:'nearest',behavior:'smooth'});
+});});
+document.querySelectorAll('[data-mode]').forEach(function(b){b.addEventListener('click',closeWheels);});
+document.querySelectorAll('[data-close]').forEach(function(b){b.addEventListener('click',closeWheels);});
+showTimes();
+
+function focusText(){return (fh?fh+' h ':'')+(fm?fm+' min':'') || '0 min';}
+document.getElementById('wtick').addEventListener('click',function(){
+ if(!fh&&!fm) return;
+ document.getElementById('focusVal').textContent=focusText().trim();
+ document.getElementById('wheel').hidden=true;
+ document.getElementById('focusRow').hidden=false;
+});
+document.getElementById('editFocus').addEventListener('click',function(){
+ document.getElementById('focusRow').hidden=true;
+ document.getElementById('wheel').hidden=false;
+ requestAnimationFrame(wheelSet);
+});
+
+/* ---- Focus session screen ---- */
+(function(){
+ var ses=document.getElementById('session'),arc=document.getElementById('sArc'),T=null,paused=false;
+ var st={}; var BASE=12*60+20; // prototype clock: 12:20 PM
+ function clock(m){m=Math.round(m)%1440;var h=Math.floor(m/60),mm=m%60,ap=h>=12?'PM':'AM';h=h%12||12;return h+':'+(mm<10?'0':'')+mm+' '+ap;}
+ function mmss(sec){sec=Math.max(0,Math.round(sec));var h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return (h?h+':'+(m<10?'0':''):'')+m+':'+(s<10?'0':'')+s;}
+ function dur(min){min=Math.round(min);var h=Math.floor(min/60),m=min%60;return h?(h+'h'+(m?' '+(m<10?'0':'')+m+'m':'')):m+'m';}
+ var subj=function(){var e=document.querySelector('[data-show=subject]');return e?e.textContent:'Study';};
+ function start(){
+  var m=mode; st={mode:m,el:0,phase:'focus',round:1};
+  if(m==='timer'){st.total=(fh*60+fm)*60;}
+  else if(m==='pomodoro'){st.focus=(V.pFocus||25)*60;st.brk=(V.pShort||5)*60;st.rounds=rounds;st.total=st.focus;}
+  else {st.total=60*60;}
+  st.focused=0; paused=false;
+  document.getElementById('sChip').textContent=subj()+' · '+(m==='timer'?'Timer':m==='pomodoro'?'Pomodoro':'Stopwatch');
+  ses.classList.toggle('ultra',ultra); ses.classList.remove('fin');
+  document.getElementById('sPause').textContent='Pause';
+  var endM=BASE+(m==='pomodoro'?(st.focus*st.rounds+st.brk*(st.rounds-1))/60:st.total/60);
+  document.getElementById('sLock').textContent=m==='stopwatch'?'Ultra focus on · no stopping':'Ultra focus on · unlocks at '+clock(endM);
+  setSheet(false); closeWheels&&closeWheels();
+  ses.classList.add('open'); ses.setAttribute('aria-hidden','false');
+  draw(); clearInterval(T); T=setInterval(tick,1000);
+ }
+ function tick(){
+  if(paused) return;
+  st.el++; if(st.phase==='focus') st.focused++;
+  if(st.mode!=='stopwatch' && st.el>=st.total){
+   if(st.mode==='pomodoro'){
+    if(st.phase==='focus' && st.round<st.rounds){st.phase='break';st.el=0;st.total=st.brk;}
+    else if(st.phase==='break'){st.phase='focus';st.round++;st.el=0;st.total=st.focus;}
+    else return finish(true);
+   } else return finish(true);
+  }
+  draw();
+ }
+ function draw(){
+  var sw=st.mode==='stopwatch', left=st.total-st.el;
+  var frac=sw?(st.el%3600)/3600:st.el/st.total;
+  arc.setAttribute('stroke-dasharray',(frac*1000)+' 1000');
+  arc.setAttribute('stroke',st.phase==='break'?'#4C9A3A':'#9BEA7B');
+  document.getElementById('sTime').textContent=sw?mmss(st.el):mmss(left);
+  document.getElementById('sState').textContent=paused?'Paused':st.phase==='break'?'Short break':sw?'Focusing · no limit':'Focusing';
+  var nowM=BASE+st.el/60;
+  document.getElementById('sSub').textContent=sw?'Started at '+clock(BASE):(st.phase==='break'?'Back to focus at ':'Ends at ')+clock(nowM+left/60);
+  var d='';
+  if(st.mode==='pomodoro'){for(var i=1;i<=st.rounds;i++)d+='<i class="'+(i<st.round?'d':i===st.round?'c':'')+'"></i>';}
+  document.getElementById('sDots').innerHTML=d;
+  document.getElementById('sMsg').textContent=paused?'Take a breath. Resume when you’re ready.':st.phase==='break'?'Stretch, drink water, stay off your phone.':st.mode==='pomodoro'?'Round '+st.round+' of '+st.rounds+' · phone down.':'Phone down. You’ve got this.';
+ }
+ function finish(complete){
+  clearInterval(T);
+  var mins=Math.max(complete?Math.round(st.focused/60):Math.floor(st.focused/60),0);
+  document.getElementById('dTitle').textContent=complete?'Session complete':'Session ended';
+  document.getElementById('dText').textContent=mins?dur(mins)+' of '+subj()+' added to today’s ring.':'Less than a minute this time. Every start counts.';
+  document.getElementById('dFocus').textContent=mins?dur(mins):'<1m';
+  document.getElementById('dToday').textContent=dur(125+mins);
+  ses.classList.add('fin');
+ }
+ document.getElementById('continue').addEventListener('click',function(e){if(this.disabled)return;start();});
+ document.getElementById('sPause').addEventListener('click',function(){paused=!paused;this.textContent=paused?'Resume':'Pause';draw();});
+ document.getElementById('sEnd').addEventListener('click',function(){finish(false);});
+ function close(){clearInterval(T);ses.classList.remove('open','fin');ses.setAttribute('aria-hidden','true');}
+ document.getElementById('dHome').addEventListener('click',close);
+ document.getElementById('sMin').addEventListener('click',function(){if(!ultra||ses.classList.contains('fin'))close();});
+})();
+
+/* ---- Focus insights page ---- */
+(function(){
+ var WCH={}; var D=document.getElementById('detail'), V=document.getElementById('dView'), view='day', dayI=6, weekI=2, monthI=1;
+ var G1='#9BEA7B',G2='#F2A65A',G3='#2D4B27';
+ function rnd(seed){return function(){seed=(seed*9301+49297)%233280;return seed/233280;};}
+ function dur(m){m=Math.round(m);var h=Math.floor(m/60),mm=m%60;return h?h+'h '+(mm<10?'0':'')+mm+'m':mm+'m';}
+ function durH(m){m=Math.round(m);var h=Math.floor(m/60),mm=m%60;return '<span>'+h+'</span><small>h</small>'+(mm<10?'0':'')+mm+'<small>m</small>';}
+ function clk(m){m=Math.round(m)%1440;var h=Math.floor(m/60),mm=m%60,ap=h>=12?'PM':'AM';h=h%12||12;return h+':'+(mm<10?'0':'')+mm+' '+ap;}
+ var SUBJ=['Physics','Maths','Chemistry','Biology','Study'];
+ var WD=['M','T','W','T','F','S','S'], WDL=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+ var MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+ /* a day's segments in minutes [start,len,type]; today is the real sample from the home ring */
+ var TODAY=[[0,30,'w'],[420,35,'w'],[455,15,'o'],[538,62,'f'],[600,40,'w'],[640,15,'o'],[660,63,'f'],[725,15,'w']];
+ function dayData(key,partial){
+  if(key==='2026-12-6') return TODAY;
+  /* curated sample: a student who steadily improves from Oct to Dec.
+     Focus rises ~2.5h -> ~5h a day, distraction falls ~3h -> ~1.5h; weekends a little looser. */
+  var pp=key.split('-'), d=new Date(+pp[0],+pp[1]-1,+pp[2]), t=Math.round((d-new Date(2026,9,1))/864e5), r=rnd(t*7+13);
+  var prog=Math.max(0,Math.min(1,t/66)), we=d.getDay()===0||d.getDay()===6;
+  var F=Math.round(150+165*prog+28*Math.sin(t*.55)+(we?-35:0)+(r()-.5)*24);
+  var W=Math.round(185-85*prog+16*Math.cos(t*.7)+(we?22:0)+(r()-.5)*18);
+  var j=function(n){return Math.floor(r()*n);};
+  var mF=Math.round(F*.4), aF=Math.round(F*.35), eF=F-mF-aF, mW=Math.round(W*.55), nW=W-mW;
+  var out=[], c=390+j(80)+(we?80:0);
+  function put(st,len,ty){out.push([st,len,ty]);return st+len;}
+  if(r()<.45){var a=Math.round(mF*.55);c=put(c,a,'f');c=put(c+15+j(15),mF-a,'f');} else c=put(c,mF,'f');
+  c=put(c+20+j(50),mW,'w');
+  c=put(Math.max(c+30,800+j(100)),aF,'f');
+  c=put(c+25+j(45),12+j(18),'o');
+  c=put(Math.max(c+40,1110+j(80)),eF,'f');
+  put(c+10+j(35),nW,'w');
+  out.forEach(function(s){if(s[0]+s[1]>1435)s[1]=1435-s[0];});
+  return out;
+ }
+ function tot(d,type){return d.filter(function(x){return x[2]===type;}).reduce(function(a,x){return a+x[1];},0);}
+ /* calendar helpers, today = Sun 6 Dec 2026 */
+ var TODAYD=new Date(2026,11,6);
+ function addD(d,n){var x=new Date(d);x.setDate(x.getDate()+n);return x;}
+ function key(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+ function isToday(d){return key(d)===key(TODAYD);}
+ var weekStart=addD(TODAYD,-6); /* Mon 30 Nov */
+ function strip(){
+  var h='<div class="strip"><div class="yr">2026<br>'+MON[addD(weekStart,dayI).getMonth()].slice(0,3)+'</div>';
+  for(var k=0;k<7;k++){var d=addD(weekStart,k);h+='<button data-day="'+k+'" class="'+(k===dayI?'on':'')+'">'+WD[k]+'<b>'+(d.getDate()<10?'0':'')+d.getDate()+'</b></button>';}
+  return h+'</div>';
+ }
+ function dayView(){
+  var d=addD(weekStart,dayI), data=dayData(key(d),isToday(d)), f=tot(data,'f'), w=tot(data,'w'), o=tot(data,'o');
+  var bar='', W=310, now=isToday(d)?740:1440;
+  data.forEach(function(x){bar+='<rect x="'+(x[0]/1440*W).toFixed(1)+'" y="0" width="'+Math.max(2,x[1]/1440*W).toFixed(1)+'" height="44" fill="'+(x[2]==='f'?G1:x[2]==='w'?G2:'#4A6B43')+'"/>';});
+  var ticks=''; [0,6,12,18,24].forEach(function(h){ticks+='<text x="'+(h/24*W)+'" y="64" fill="#6F746D" font-size="10" font-weight="600" text-anchor="'+(h===0?'start':h===24?'end':'middle')+'">'+(h===0||h===24?'12 AM':h===12?'12 PM':h<12?h+' AM':(h-12)+' PM')+'</text>';});
+  var nowM=isToday(d)?'<line x1="'+(now/1440*W)+'" x2="'+(now/1440*W)+'" y1="-6" y2="50" stroke="#F4F6F2" stroke-width="2" stroke-dasharray="3 3"/><text x="'+(now/1440*W)+'" y="-10" fill="#F4F6F2" font-size="10" font-weight="700" text-anchor="middle">Now</text>':'';
+  var sess=data.filter(function(x){return x[2]==='f';}), r=rnd(dayI+3);
+  var list=sess.length?sess.map(function(x,n){return '<div class="sess"><span class="dot"></span><div style="flex:1"><div style="font-size:15px;font-weight:700">'+(isToday(d)?['Physics','Maths'][n]||'Study':SUBJ[Math.floor(r()*SUBJ.length)])+'</div><div style="font-size:13px;color:#8C918A;margin-top:2px">'+clk(x[0])+' – '+clk(x[0]+x[1])+'</div></div><b style="font-size:15px">'+dur(x[1])+'</b></div>';}).join(''):'<div style="color:#8C918A;font-size:14px">No focus sessions this day.</div>';
+  return strip()+
+  '<div class="ttl">'+WDL[dayI]+', '+MON[d.getMonth()]+' '+d.getDate()+'</div><div class="k">Focus overview</div>'+
+  '<div class="card"><div class="cap">Total focused</div><div class="big">'+durH(f)+'</div><div style="text-align:center;font-size:13px;color:#8C918A;margin-top:6px">'+(f>=360?'Goal reached 🎉':'of 6h goal · '+Math.round(f/360*100)+'%')+'</div>'+
+  '<div class="pairs"><span><i style="background:'+G2+'"></i>Distracted '+dur(w)+'</span><span><i style="background:#4A6B43"></i>Other '+dur(o)+'</span></div></div>'+
+  '<div class="card"><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:#6F746D;margin-bottom:22px"><span>'+MON[d.getMonth()].slice(0,3)+' '+d.getDate()+', 12:00 AM</span><span>'+(isToday(d)?'Now, 12:20 PM':'11:59 PM')+'</span></div>'+
+  '<svg width="100%" viewBox="-6 -22 322 92" style="overflow:visible"><rect x="0" y="0" width="'+W+'" height="44" rx="12" fill="#1F211F"/><clipPath id="dclip"><rect x="0" y="0" width="'+W+'" height="44" rx="12"/></clipPath><g clip-path="url(#dclip)">'+bar+(isToday(d)?'<rect x="'+(now/1440*W)+'" y="0" width="'+(W-now/1440*W)+'" height="44" fill="#0D0E0D" opacity=".55"/>':'')+'</g>'+nowM+ticks+'</svg>'+
+  '<div class="legend"><span><i style="background:'+G1+'"></i>Focused</span><span><i style="background:'+G2+'"></i>Distracted</span><span><i style="background:#4A6B43"></i>Other</span></div></div>'+
+  '<div class="k">Focus sessions</div><div class="card">'+list+'</div>';
+ }
+ function weekView(){
+  var ws=addD(weekStart,(weekI-2)*7), days=[], max=0;
+  for(var k=0;k<7;k++){var d=addD(ws,k);days.push({d:d,data:d>TODAYD?[]:dayData(key(d),isToday(d))});}
+  var ft=0,ses=0,best=0,bestI=0,n=0; days.forEach(function(x,k){var f=tot(x.data,'f');ft+=f;ses+=x.data.filter(function(s){return s[2]==='f';}).length;if(x.data.length)n++;if(f>best){best=f;bestI=k;}});
+  var tabs='<div class="ranges">'; for(var j=0;j<3;j++){var a=addD(weekStart,(j-2)*7),b=addD(a,6);tabs+='<button data-week="'+j+'" class="'+(j===weekI?'on':'')+'"><small>'+(j===2?'This week':j===1?'Last week':'2 weeks ago')+'</small>'+MON[a.getMonth()].slice(0,3)+' '+a.getDate()+' – '+(a.getMonth()===b.getMonth()?'':MON[b.getMonth()].slice(0,3)+' ')+b.getDate()+'</button>';} tabs+='</div>';
+  /* chart: y = time of day 6 AM..12 AM, nap-planner style */
+  var X0=42,CW=300,Y0=40,CH=400, VBH=Y0+CH+8, col=CW/7, BW=22, y=function(m){return Y0+(Math.max(360,Math.min(1440,m))-360)/1080*CH;};
+  var g='', longest=null;
+  for(var h=6;h<=24;h+=2){var yy=y(h*60);g+='<line x1="'+X0+'" x2="'+(X0+CW)+'" y1="'+yy+'" y2="'+yy+'" stroke="#262926" stroke-dasharray="2 5"/><text x="'+(X0-10)+'" y="'+(yy+3.5)+'" fill="#6F746D" font-size="10" font-weight="600" text-anchor="end">'+(h===12?'12pm':h===24?'12am':h<12?h+'am':(h-12)+'pm')+'</text>';}
+  days.forEach(function(x,k){
+   var cx=X0+col*k+col/2, td=isToday(x.d);
+   if(td) g+='<rect x="'+(cx-15)+'" y="0" width="30" height="32" rx="10" fill="#9BEA7B" fill-opacity=".12"/>';
+   g+='<text x="'+cx+'" y="13" fill="'+(td?G1:'#6F746D')+'" font-size="10" font-weight="700" text-anchor="middle">'+WD[k]+'</text><text x="'+cx+'" y="27" fill="'+(td?G1:'#C9CDC7')+'" font-size="11" font-weight="700" text-anchor="middle">'+x.d.getDate()+'</text>';
+   x.data.forEach(function(s){
+    if(s[2]==='o'||s[0]+s[1]<360)return;
+    var y1=y(s[0]),hh=Math.max(10,y(s[0]+s[1])-y1),f=s[2]==='f';
+    if(f&&(!longest||s[1]>longest.len))longest={len:s[1],k:k,s0:s[0]};
+    g+='<rect class="wb" data-k="'+k+'-'+s[0]+'" data-r="'+WDL[k].slice(0,3)+' '+x.d.getDate()+' · '+clk(s[0]).replace(' ','').toLowerCase()+' – '+clk(s[0]+s[1]).replace(' ','').toLowerCase()+'" data-d="'+dur(s[1])+'" data-l="'+(f?'Focused':'Distracted')+'" data-cx="'+cx+'" data-y="'+y1.toFixed(1)+'" x="'+(cx-BW/2)+'" y="'+y1.toFixed(1)+'" width="'+BW+'" height="'+hh.toFixed(1)+'" rx="'+Math.min(BW/2,hh/2)+'" fill="'+(f?G1:G2)+'" style="cursor:pointer;transition:opacity .2s"/>';
+   });
+  });
+  WCH={vbh:VBH,longest:longest};
+  return tabs+'<div class="k">Weekly summary</div>'+
+  '<div class="stats"><div class="stat"><span>Avg focus / day</span><b>'+dur(n?ft/n:0)+'</b></div><div class="stat"><span>Sessions</span><b>'+ses+'</b></div><div class="stat"><span>Best day</span><b>'+WDL[bestI].slice(0,3)+' · '+dur(best)+'</b></div><div class="stat"><span>Total focused</span><b>'+dur(ft)+'</b></div></div>'+
+  '<div class="k">Focus planner</div>'+
+  '<div class="card" style="padding:18px 12px 18px 8px;background:#161816"><div class="wchart" style="position:relative"><svg width="100%" viewBox="0 0 350 '+VBH+'" style="display:block">'+g+'</svg><div class="wtip" id="wTip" hidden></div></div><div class="legend"><span><i style="background:'+G1+'"></i>Focused</span><span><i style="background:'+G2+'"></i>Distracted</span></div></div>';
+ }
+ function monthView(){
+  var m=9+monthI, first=new Date(2026,m,1), dim=new Date(2026,m+1,0).getDate(), pts=[], ft=0,goal=0,n=0;
+  for(var k=1;k<=dim;k++){var d=new Date(2026,m,k);if(d>TODAYD)break;var dd=dayData(key(d),isToday(d)),f=tot(dd,'f'),w=tot(dd,'w');pts.push([k,f,w]);ft+=f;n++;if(f>=240)goal++;}
+  var tabs='<div class="ranges">'; for(var j=0;j<3;j++){tabs+='<button data-month="'+j+'" class="'+(j===monthI?'on':'')+'"><small>2026</small>'+MON[9+j]+'</button>';} tabs+='</div>';
+  var X0=34,CW=300,Y0=10,CH=180, x=function(dn){return X0+(dn-1)/(dim-1)*CW;}, y=function(v){return Y0+CH-Math.min(v,480)/480*CH;};
+  var g='';
+  [0,2,4,6,8].forEach(function(h){var yy=y(h*60);g+='<line x1="'+X0+'" x2="'+(X0+CW)+'" y1="'+yy+'" y2="'+yy+'" stroke="#1F211F" stroke-dasharray="2 4"/><text x="'+(X0-8)+'" y="'+(yy+3)+'" fill="#6F746D" font-size="10" font-weight="600" text-anchor="end">'+h+'h</text>';});
+  g+='<line x1="'+X0+'" x2="'+(X0+CW)+'" y1="'+y(360)+'" y2="'+y(360)+'" stroke="#F6F9F1" stroke-opacity=".35" stroke-width="1.5"/><text x="'+(X0+CW)+'" y="'+(y(360)-6)+'" fill="#C9CDC7" font-size="10" font-weight="700" text-anchor="end">6h goal</text>';
+  [1,8,15,22,29].forEach(function(dn){if(dn<=dim)g+='<text x="'+x(dn)+'" y="'+(Y0+CH+18)+'" fill="#6F746D" font-size="10" font-weight="600" text-anchor="middle">'+MON[m].slice(0,3)+' '+dn+'</text>';});
+  function sm(i,ix){var a=0,c=0;for(var q=Math.max(0,ix-2);q<=ix;q++){a+=pts[q][i];c++;}return a/c;}
+  function line(i,c){var P=pts.map(function(p,ix){return [x(p[0]),y(sm(i,ix))];}),d='M'+P[0][0].toFixed(1)+','+P[0][1].toFixed(1);for(var q=1;q<P.length;q++){var mx=(P[q-1][0]+P[q][0])/2;d+=' C'+mx.toFixed(1)+','+P[q-1][1].toFixed(1)+' '+mx.toFixed(1)+','+P[q][1].toFixed(1)+' '+P[q][0].toFixed(1)+','+P[q][1].toFixed(1);}return '<path fill="none" stroke="'+c+'" stroke-width="2.5" stroke-linecap="round" d="'+d+'"/>';}
+  var fl=line(1,G1), fd=fl.match(/d="([^"]+)"/)[1];
+  g+='<defs><linearGradient id="fgrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+G1+'" stop-opacity=".28"/><stop offset="1" stop-color="'+G1+'" stop-opacity="0"/></linearGradient></defs><path d="'+fd+' L'+x(pts[pts.length-1][0]).toFixed(1)+','+(Y0+CH)+' L'+x(pts[0][0]).toFixed(1)+','+(Y0+CH)+' Z" fill="url(#fgrad)"/>';
+  g+=line(2,G2)+fl;
+  var last=pts[pts.length-1]; if(last){var L=pts.length-1;g+='<circle cx="'+x(last[0])+'" cy="'+y(sm(1,L))+'" r="5" fill="'+G1+'" stroke="#141514" stroke-width="2"/><circle cx="'+x(last[0])+'" cy="'+y(sm(2,L))+'" r="5" fill="'+G2+'" stroke="#141514" stroke-width="2"/>';}
+  /* weekly bars */
+  var wk=[],c=0,acc=0; pts.forEach(function(p,ix){acc+=p[1];c++;if(c===7||ix===pts.length-1){wk.push(acc/c);acc=0;c=0;}});
+  var bw='',BX=34,BW=300,bh=110; [0,2,4,6].forEach(function(h){var yy=10+bh-h/6*bh;bw+='<line x1="'+BX+'" x2="'+(BX+BW)+'" y1="'+yy+'" y2="'+yy+'" stroke="#1F211F" stroke-dasharray="2 4"/><text x="'+(BX-8)+'" y="'+(yy+3)+'" fill="#6F746D" font-size="10" font-weight="600" text-anchor="end">'+h+'h</text>';});
+  wk.forEach(function(v,k){var cx=BX+BW/5*k+BW/10,hh=Math.min(v,360)/360*bh;bw+='<rect x="'+(cx-14)+'" y="'+(10+bh-hh)+'" width="28" height="'+hh+'" rx="8" fill="'+(v>=240?G1:'#4C9A3A')+'"/><text x="'+cx+'" y="'+(10+bh+18)+'" fill="#6F746D" font-size="10" font-weight="600" text-anchor="middle">Wk '+(k+1)+'</text><text x="'+cx+'" y="'+(4+bh-hh)+'" fill="#C9CDC7" font-size="10" font-weight="700" text-anchor="middle">'+dur(v)+'</text>';});
+  return tabs+'<div class="k">Monthly summary</div>'+
+  '<div class="stats"><div class="stat"><span>Total focused</span><b>'+dur(ft)+'</b></div><div class="stat"><span>Daily average</span><b>'+dur(n?ft/n:0)+'</b></div><div class="stat"><span>4h+ days</span><b>'+goal+' / '+n+'</b></div></div>'+
+  '<div class="k">Focused vs distracted · 3-day average</div><div class="card" style="padding:18px 14px"><svg width="100%" viewBox="0 0 350 214">'+g+'</svg><div class="legend"><span><i style="background:'+G1+'"></i>Focused</span><span><i style="background:'+G2+'"></i>Distracted</span></div>'+(monthI===2?'<div style="text-align:center;font-size:12px;color:#6F746D;margin-top:10px">Month in progress · up to Dec 6</div>':'')+'</div>'+
+  '<div class="k">Average focus per day, by week</div><div class="card" style="padding:18px 14px"><svg width="100%" viewBox="0 0 350 140">'+bw+'</svg></div>';
+ }
+ function render(){
+  V.innerHTML=view==='day'?dayView():view==='week'?weekView():monthView();
+  D.querySelectorAll('.seg3 button').forEach(function(b){b.setAttribute('aria-selected',b.getAttribute('data-v')===view);});
+  V.querySelectorAll('[data-day]').forEach(function(b){b.onclick=function(){dayI=+b.getAttribute('data-day');render();};});
+  V.querySelectorAll('[data-week]').forEach(function(b){b.onclick=function(){weekI=+b.getAttribute('data-week');render();};});
+  V.querySelectorAll('[data-month]').forEach(function(b){b.onclick=function(){monthI=+b.getAttribute('data-month');render();};});
+  function wtip(r,label){var t=document.getElementById('wTip');if(!t||!r)return;V.querySelectorAll('.wb').forEach(function(o){o.setAttribute('stroke',o===r?'#F4F6F2':'none');o.setAttribute('stroke-width','2.5');});
+   t.innerHTML='<span>'+r.getAttribute('data-r')+'</span><b>'+r.getAttribute('data-d')+'</b><em style="color:'+(r.getAttribute('data-l')==='Distracted'?G2:G1)+'">'+(label||r.getAttribute('data-l'))+'</em>';
+   var cx=+r.getAttribute('data-cx'), yy=+r.getAttribute('data-y');
+   var right=cx<230; t.style.left=((right?cx+18:cx-18)/350*100)+'%'; t.style.transform=right?'translate(0,-4px)':'translate(-100%,-4px)'; t.style.top=(yy/WCH.vbh*100)+'%'; t.hidden=false;}
+  V.querySelectorAll('.wb').forEach(function(r){r.onclick=function(e){e.stopPropagation();wtip(r);};});
+  if(view==='week'&&WCH.longest){wtip(V.querySelector('.wb[data-k="'+WCH.longest.k+'-'+WCH.longest.s0+'"]'),'Longest session');}
+  var on=V.querySelector('.ranges .on'); if(on) on.scrollIntoView({inline:'center',block:'nearest'});
+ }
+ D.querySelectorAll('.seg3 button').forEach(function(b){b.onclick=function(){view=b.getAttribute('data-v');render();};});
+ function open(e){if(e)e.preventDefault();view='day';dayI=6;weekI=2;monthI=1;render();D.scrollTop=0;D.classList.add('open');D.setAttribute('aria-hidden','false');}
+ document.querySelector('[aria-label="Focus details"]').addEventListener('click',open);
+ document.getElementById('dBack').addEventListener('click',function(){D.classList.remove('open');D.setAttribute('aria-hidden','true');});
+ window.openInsights=open;
+})();
+
+</script>
+</body>
+</html>
