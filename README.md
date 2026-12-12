@@ -15,3 +15,12 @@ python -m http.server 8000
 ```
 
 Then open http://localhost:8000.
+
+## Design system
+
+`design-system/` holds the Regain tokens and UI component library.
+
+- `tokens.css`: the source of truth. Primitive tokens (`--rg-green-300`) and the semantic tokens components use (`--rg-text-primary`).
+- `tokens.json`: the same tokens in W3C Design Tokens format, generated with `python build-tokens.py`.
+- `components.css`: `rg-` components built only from semantic tokens.
+- `index.html`: the browsable library, with live components, code snippets and usage guidance.

@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Regain · Design system</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<style>
+/* ---- documentation shell (not part of the library) ---- */
+html,body{margin:0;background:var(--rg-neutral-1000)}
+body{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+aside{position:sticky;top:0;height:100vh;overflow-y:auto;border-right:1px solid var(--rg-border-subtle);padding:24px 16px;scrollbar-width:none}
+.brand{display:flex;align-items:center;gap:10px;font:800 17px/1 var(--rg-font-family);color:var(--rg-text-primary);text-decoration:none;padding:0 8px 22px}
+.brand i{width:22px;height:22px;border-radius:8px;background:var(--rg-accent-gradient)}
+aside h6{font:var(--rg-type-overline);letter-spacing:var(--rg-track-overline);text-transform:uppercase;color:var(--rg-text-disabled);margin:18px 8px 6px}
+aside a.nav{display:block;font:var(--rg-type-caption);color:var(--rg-text-tertiary);text-decoration:none;padding:7px 8px;border-radius:8px}
+aside a.nav:hover{color:var(--rg-text-primary);background:var(--rg-bg-surface)}
+aside a.nav.on{color:var(--rg-accent);background:var(--rg-accent-tint-subtle)}
+main{padding:48px 56px 120px;max-width:1180px}
+.intro{display:flex;gap:40px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;padding-bottom:36px;border-bottom:1px solid var(--rg-border-subtle)}
+.intro p{font:500 18px/1.55 var(--rg-font-family);color:var(--rg-text-secondary);max-width:640px;margin:14px 0 0}
+.files{display:flex;gap:8px;flex-wrap:wrap}
+.files a{font:var(--rg-type-caption);font-weight:700;color:var(--rg-text-secondary);text-decoration:none;background:var(--rg-bg-surface);border:1px solid var(--rg-border-subtle);border-radius:12px;padding:10px 14px}
+.files a:hover{border-color:var(--rg-accent-border);color:var(--rg-accent)}
+section.doc{padding-top:56px;scroll-margin-top:12px}
+section.doc>.rg-overline{color:var(--rg-accent)}
+section.doc>h2{margin:8px 0 6px}
+section.doc>p.lead{font:var(--rg-type-body);color:var(--rg-text-tertiary);max-width:720px;margin:0 0 22px}
+h3.sub{font:800 16px/1.3 var(--rg-font-family);margin:28px 0 12px}
+/* swatches */
+.ramp{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:10px}
+.sw{border:0;padding:0;background:none;text-align:left;color:inherit;font:inherit}
+.sw .chip{height:64px;border-radius:14px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.sw b{display:block;font:var(--rg-type-small);font-weight:700;margin-top:8px}
+.sw code,.tok code{font:500 11px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--rg-text-tertiary)}
+.sw:hover b{color:var(--rg-accent)}
+table.tok{width:100%;border-collapse:collapse}
+table.tok td{padding:12px 10px;border-top:1px solid var(--rg-border-subtle);vertical-align:middle;font:var(--rg-type-caption);color:var(--rg-text-secondary)}
+table.tok tr:first-child td{border-top:0}
+table.tok td:first-child{width:52px}
+table.tok .s{width:40px;height:40px;border-radius:10px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+table.tok button{border:0;background:none;padding:0;color:var(--rg-text-primary);font:600 13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;cursor:copy}
+table.tok button:hover{color:var(--rg-accent)}
+.typerow{display:grid;grid-template-columns:150px minmax(0,1fr) 190px;gap:20px;align-items:baseline;padding:16px 0;border-top:1px solid var(--rg-border-subtle)}
+.typerow code{font:500 11px/1.5 ui-monospace,Menlo,monospace;color:var(--rg-text-tertiary)}
+.scale{display:flex;flex-direction:column;gap:10px}
+.scale div{display:flex;align-items:center;gap:16px;font:var(--rg-type-caption);color:var(--rg-text-tertiary)}
+.scale code{width:150px;font:500 12px ui-monospace,Menlo,monospace;color:var(--rg-text-secondary)}
+.scale i{display:block;height:14px;background:var(--rg-accent);border-radius:3px}
+.radii{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:14px}
+.radii div{height:92px;background:var(--rg-bg-surface);border:1px solid var(--rg-border-default);display:flex;align-items:flex-end;padding:10px 12px;font:500 11px/1.4 ui-monospace,Menlo,monospace;color:var(--rg-text-tertiary)}
+.motion{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.motion .rg-card{cursor:pointer}
+.motion .track{height:6px;border-radius:3px;background:var(--rg-bg-control);margin:16px 0 10px;position:relative}
+.motion .track i{position:absolute;top:-5px;left:0;width:16px;height:16px;border-radius:50%;background:var(--rg-accent)}
+/* component docs */
+.comp{border:1px solid var(--rg-border-subtle);border-radius:24px;overflow:hidden;margin-top:18px;background:var(--rg-neutral-950)}
+.stage{padding:36px 28px;display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 0%,rgba(155,234,123,.06),transparent 65%),var(--rg-bg-app);min-height:140px}
+.stage.col{flex-direction:column;align-items:stretch;max-width:420px;margin:0 auto}
+.stage.left{justify-content:flex-start}
+.var{display:flex;flex-direction:column;align-items:center;gap:10px}
+.var>small{font:600 11px/1 var(--rg-font-family);color:var(--rg-text-disabled);letter-spacing:.4px}
+.code{position:relative;border-top:1px solid var(--rg-border-subtle);background:var(--rg-neutral-1000)}
+.code pre{margin:0;padding:16px 20px;overflow-x:auto;font:500 12px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--rg-text-secondary);white-space:pre}
+.code .copy{position:absolute;top:10px;right:10px}
+.guide{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--rg-border-subtle)}
+.guide div{padding:16px 20px;font:var(--rg-type-caption);color:var(--rg-text-secondary);line-height:1.55}
+.guide div+div{border-left:1px solid var(--rg-border-subtle)}
+.guide b{display:block;font:var(--rg-type-overline);letter-spacing:var(--rg-track-overline);text-transform:uppercase;margin-bottom:6px}
+.guide .do b{color:var(--rg-accent)}.guide .dont b{color:var(--rg-status-warning)}
+.phone-mini{width:340px;border-radius:32px;background:var(--rg-bg-app);border:1px solid var(--rg-border-default);overflow:hidden}
+#copied{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;transition:all .25s var(--rg-ease-out);pointer-events:none;z-index:9}
+#copied.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:900px){body{grid-template-columns:1fr}aside{display:none}main{padding:28px 18px 80px}.typerow{grid-template-columns:1fr}.motion,.guide{grid-template-columns:1fr}.guide div+div{border-left:0;border-top:1px solid var(--rg-border-subtle)}}
+</style>
+</head>
+<body class="rg">
+<aside>
+  <a class="brand" href="#top"><i></i>Regain DS</a>
+  <h6>Foundations</h6>
+  <a class="nav" href="#principles">Principles</a>
+  <a class="nav" href="#color">Colour</a>
+  <a class="nav" href="#type">Typography</a>
+  <a class="nav" href="#space">Spacing</a>
+  <a class="nav" href="#radius">Radius &amp; elevation</a>
+  <a class="nav" href="#motion">Motion</a>
+  <h6>Components</h6>
+  <a class="nav" href="#button">Button</a>
+  <a class="nav" href="#cta">Hero CTA</a>
+  <a class="nav" href="#chip">Chip, pill, tag</a>
+  <a class="nav" href="#seg">Segmented control</a>
+  <a class="nav" href="#tabs">Tabs</a>
+  <a class="nav" href="#card">Card &amp; stat</a>
+  <a class="nav" href="#tile">Feature tile</a>
+  <a class="nav" href="#list">List, stepper, switch</a>
+  <a class="nav" href="#option">Choice option</a>
+  <a class="nav" href="#ring">Progress ring</a>
+  <a class="nav" href="#data">Day bar &amp; legend</a>
+  <a class="nav" href="#rounds">Rounds &amp; story bar</a>
+  <a class="nav" href="#tooltip">Tooltip &amp; toast</a>
+  <a class="nav" href="#sheet">Bottom sheet</a>
+  <h6>Links</h6>
+  <a class="nav" href="../">Case study</a>
+  <a class="nav" href="../prototype/">Prototype</a>
+</aside>
+
+<main id="top">
+<div class="intro">
+  <div>
+    <span class="rg-kicker">Regain · Design system v1.0</span>
+    <h1 class="rg-h1" style="margin-top:10px">Tokens and components</h1>
+    <p>Everything the redesigned home, insights, session and onboarding screens are built from. Every component on this page is live: it is drawn with the same CSS you ship, using only semantic tokens.</p>
+  </div>
+  <div class="files">
+    <a href="tokens.json" download>tokens.json</a>
+    <a href="tokens.css" download>tokens.css</a>
+    <a href="components.css" download>components.css</a>
+  </div>
+</div>
+
+<!-- ================= FOUNDATIONS ================= -->
+<section class="doc" id="principles">
+  <span class="rg-overline">Foundations</span>
+  <h2 class="rg-h2">Principles</h2>
+  <p class="lead">Four rules that decide most design questions in Regain.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px">
+    <div class="rg-card"><span class="rg-pill">Green = focus</span><p class="rg-body" style="margin-top:12px;color:var(--rg-text-secondary)">Green always means time spent studying or an action that leads to it. Never decorative.</p></div>
+    <div class="rg-card"><span class="rg-pill rg-pill--warning">Amber = distraction</span><p class="rg-body" style="margin-top:12px;color:var(--rg-text-secondary)">The only warm colour. It flags lost time without alarm-red shame.</p></div>
+    <div class="rg-card"><span class="rg-chip">One cream button</span><p class="rg-body" style="margin-top:12px;color:var(--rg-text-secondary)">Each screen has at most one cream primary action. Everything else steps down.</p></div>
+    <div class="rg-card"><span class="rg-chip">Rounded and dark</span><p class="rg-body" style="margin-top:12px;color:var(--rg-text-secondary)">Near-black surfaces in steps of a few percent, with big radii. Calm at midnight.</p></div>
+  </div>
+</section>
+
+<section class="doc" id="color">
+  <span class="rg-overline">Foundations</span>
+  <h2 class="rg-h2">Colour</h2>
+  <p class="lead">Two layers. <b>Primitives</b> are raw values and never appear in components. <b>Semantic</b> tokens describe a job (text, surface, action, data) and are what you use. Click any token to copy it.</p>
+  <h3 class="sub">Primitives</h3>
+  <div id="prims"></div>
+  <h3 class="sub">Semantic</h3>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px" id="sems"></div>
+</section>
+
+<section class="doc" id="type">
+  <span class="rg-overline">Foundations</span>
+  <h2 class="rg-h2">Typography</h2>
+  <p class="lead">Plus Jakarta Sans throughout. Headings are ExtraBold (800) with negative tracking; numbers use tabular figures so timers don&rsquo;t jitter.</p>
+  <div id="types"></div>
+</section>
+
+<section class="doc" id="space">
+  <span class="rg-overline">Foundations</span>
+  <h2 class="rg-h2">Spacing</h2>
+  <p class="lead">A 4pt grid. Screens use a 20px gutter; cards pad 20px; gaps between cards are 10&ndash;14px.</p>
+  <div class="scale" id="spaces"></div>
+</section>
+
+<section class="doc" id="radius">
+  <span class="rg-overline">Foundations</span>
+  <h2 class="rg-h2">Radius &amp; elevation</h2>
+  <p class="lead">Radius grows with the size of the surface. Shadows are rare on dark: depth comes from lighter surfaces, not drop shadows.</p>
+  <div class="radii" id="radii"></div>
+  <h3 class="sub">Elevation</h3>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px">
+    <div class="rg-card" style="box-shadow:var(--rg-shadow-pop)"><b class="rg-label">--rg-shadow-pop</b><p class="rg-caption">Tooltips, toasts</p></div>
+    <div class="rg-card" style="box-shadow:var(--rg-glow-accent);border-color:var(--rg-accent-border)"><b class="rg-label">--rg-glow-accent</b><p class="rg-caption">The highlighted study block, success</p></div>
+    <div class="rg-card" style="box-shadow:var(--rg-shadow-device)"><b class="rg-label">--rg-shadow-device</b><p class="rg-caption">Phone frames in marketing</p></div>
+  </div>
+</section>
+
+<section class="doc" id="motion">
+  <span class="rg-overline">Foundations</span>
+  <h2 class="rg-h2">Motion</h2>
+  <p class="lead">Fast to respond, slow to settle. Click a card to play its curve. Everything drops to instant under <code>prefers-reduced-motion</code>.</p>
+  <div class="motion">
+    <div class="rg-card" data-ease="--rg-ease-out" data-dur="--rg-duration-slow"><b class="rg-label">Ease out · 320ms</b><div class="track"><i></i></div><p class="rg-caption">Sheets, page pushes, entering content</p></div>
+    <div class="rg-card" data-ease="--rg-ease-spring" data-dur="--rg-duration-base"><b class="rg-label">Spring · 280ms</b><div class="track"><i></i></div><p class="rg-caption">Switches, success badges, pops</p></div>
+    <div class="rg-card" data-ease="--rg-ease-in-out" data-dur="--rg-duration-slow"><b class="rg-label">Ease in-out · 320ms</b><div class="track"><i></i></div><p class="rg-caption">Charts and particles that travel</p></div>
+  </div>
+  <table class="tok" style="margin-top:16px"><tbody>
+    <tr><td></td><td><button data-copy="--rg-duration-fast">--rg-duration-fast</button></td><td>150ms · press feedback, with <code>scale(var(--rg-press-scale))</code> = 0.96</td></tr>
+    <tr><td></td><td><button data-copy="--rg-duration-story">--rg-duration-story</button></td><td>7000ms · every onboarding screen gets the same time</td></tr>
+  </tbody></table>
+</section>
+
+<!-- ================= COMPONENTS ================= -->
+<section class="doc" id="button">
+  <span class="rg-overline">Components</span>
+  <h2 class="rg-h2">Button</h2>
+  <p class="lead">Pill-shaped, 60px tall on mobile for thumbs. Hierarchy comes from fill, not size.</p>
+  <div class="comp">
+    <div class="stage">
+      <div class="var"><button class="rg-btn rg-btn--primary">Start focus</button><small>primary</small></div>
+      <div class="var"><button class="rg-btn rg-btn--secondary">Pause</button><small>secondary</small></div>
+      <div class="var"><button class="rg-btn rg-btn--accent rg-btn--md">Try it</button><small>accent · md</small></div>
+      <div class="var"><button class="rg-btn rg-btn--ghost rg-btn--md">Edit time</button><small>ghost</small></div>
+      <div class="var"><button class="rg-btn rg-btn--primary" disabled>Continue</button><small>disabled</small></div>
+      <div class="var"><button class="rg-icon-btn" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><small>icon</small></div>
+      <div class="var"><button class="rg-icon-btn rg-icon-btn--accent" aria-label="Play"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button><small>icon accent</small></div>
+    </div>
+    <div class="stage col">
+      <div style="display:flex;gap:12px"><button class="rg-btn rg-btn--secondary" style="flex:1">Pause</button><button class="rg-btn rg-btn--primary" style="flex:1">End</button></div>
+      <div class="rg-locked"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Ultra focus is on · locked until 12:45</div>
+    </div>
+    <div class="code"><pre>&lt;button class="rg-btn rg-btn--primary"&gt;Start focus&lt;/button&gt;
+&lt;button class="rg-btn rg-btn--secondary"&gt;Pause&lt;/button&gt;
+&lt;button class="rg-btn rg-btn--accent rg-btn--md"&gt;Try it&lt;/button&gt;
+&lt;div class="rg-locked"&gt;…Ultra focus is on&lt;/div&gt;</pre></div>
+    <div class="guide"><div class="do"><b>Do</b>Pair secondary + primary side by side for a pair of opposite actions (Pause / End). Use the locked bar when the user has committed to Ultra focus.</div><div class="dont"><b>Don&rsquo;t</b>Put two primary (cream) buttons on one screen, or use red for End: ending early is not an error.</div></div>
+  </div>
+</section>
+
+<section class="doc" id="cta">
+  <span class="rg-overline">Components</span>
+  <h2 class="rg-h2">Hero CTA</h2>
+  <p class="lead">The onboarding and empty-state button: a full-width cream pill with the gradient arrow disc. Pinned 34px above the bottom edge.</p>
+  <div class="comp">
+    <div class="stage col">
+      <button class="rg-cta">Get Started</button>
+      <button class="rg-cta" disabled>Continue</button>
+    </div>
+    <div class="code"><pre>&lt;button class="rg-cta"&gt;Get Started&lt;/button&gt;
+&lt;button class="rg-cta" disabled&gt;Continue&lt;/button&gt;  &lt;!-- until a choice is made --&gt;</pre></div>
+    <div class="guide"><div class="do"><b>Do</b>Use on screens that wait for input. Story screens advance on their own and show &ldquo;Tap to continue&rdquo; instead.</div><div class="dont"><b>Don&rsquo;t</b>Float it in the middle of content, or use it inside the app&rsquo;s regular screens: there it&rsquo;s a <code>rg-btn--primary</code>.</div></div>
+  </div>
+</section>
+
+<section class="doc" id="chip">
+  <span class="rg-overline">Components</span>
+  <h2 class="rg-h2">Chip, pill, tag</h2>
+  <p class="lead">Small labels. Chips are neutral metadata, pills carry status, tags label content.</p>
+  <div class="comp">
+    <div class="stage">
+      <div class="var"><span class="rg-chip">Pomodoro · 4 rounds</span><small>chip</small></div>
+      <div class="var"><span class="rg-pill">Plan ready</span><small>pill</small></div>
+      <div class="var"><span class="rg-pill rg-pill--warning">96 pickups today</span><small>pill · warning</small></div>
+      <div class="var"><span class="rg-tag">New</span><small>tag</small></div>
+      <div class="var"><span class="rg-tag rg-tag--neutral">Today</span><small>tag · neutral</small></div>
+      <div class="var"><span class="rg-kicker">Keep it going</span><small>kicker</small></div>
+      <div class="var"><span class="rg-kicker is-warning">The habit</span><small>kicker · warning</small></div>
+    </div>
+    <div class="code"><pre>&lt;span class="rg-chip"&gt;Pomodoro · 4 rounds&lt;/span&gt;
+&lt;span class="rg-pill"&gt;Plan ready&lt;/span&gt;
+&lt;span class="rg-pill rg-pill--warning"&gt;96 pickups today&lt;/span&gt;
+&lt;span class="rg-kicker"&gt;Keep it going&lt;/span&gt;</pre></div>
+  </div>
+</section>
+
+<section class="doc" id="seg">
+  <span class="rg-overline">Components</span>
+  <h2 class="rg-h2">Segmented control</h2>
+  <p class="lead">Switches between peer views. Tinted in sheets (mode picker); solid cream for period switching in insights.</p>
+  <div class="comp">
+    <div class="stage col">
+      <div class="rg-seg" role="tablist" data-seg><button role="tab" aria-selected="true">Timer</button><button role="tab" aria-selected="false">Pomodoro</button><button role="tab" aria-selected="false">Stopwatch</button></div>
+      <div class="rg-seg rg-seg--solid" role="tablist" data-seg><button role="tab" aria-selected="false">Day</button><button role="tab" aria-selected="true">Week</button><button role="tab" aria-selected="false">Month</button></div>
+    </div>
+    <div class="code"><pre>&lt;div class="rg-seg" role="tablist"&gt;
+  &lt;button role="tab" aria-selected="true"&gt;Timer&lt;/button&gt;
+  &lt;button role="tab" aria-selected="false"&gt;Pomodoro&lt;/button&gt;
+&lt;/div&gt;
+&lt;div class="rg-seg rg-seg--solid" role="tablist"&gt;…&lt;/div&gt;</pre></div>
+    <div class="guide"><div class="do"><b>Do</b>Keep to 2&ndash;3 short labels. State lives on <code>aria-selected</code>, so styling and accessibility can&rsquo;t drift.</div><div class="dont"><b>Don&rsquo;t</b>Use it for actions, or for more than 3 options: use tabs.</div></div>
+  </div>
+</section>
+
+<section class="doc" id="tabs">
+  <span class="rg-overline">Components</span>
+  <h2 class="rg-h2">Tabs</h2>
+  <p class="lead">Underlined, scrollable. Used for date ranges and day strips where options outnumber a segmented control.</p>
+  <div class="comp">
+    <div class="stage"><div class="rg-tabs" role="tablist" data-seg>
+      <button role="tab" aria-selected="false"><small>Nov</small>3 &ndash; 9</button><button role="tab" aria-selected="false"><small>Nov</small>10 &ndash; 16</button><button role="tab" aria-selected="false"><small>Nov</small>17 &ndash; 23</button><button role="tab" aria-selected="true"><small>Nov</small>24 &ndash; 30</button><button role="tab" aria-selected="false"><small>Dec</small>1 &ndash; 7</button></div></div>
+    <div class="code"><pre>&lt;div class="rg-tabs" role="tablist"&gt;
+  &lt;button role="tab" aria-selected="true"&gt;&lt;small&gt;Nov&lt;/small&gt;24 – 30&lt;/button&gt;
+&lt;/div&gt;</pre></div>
+  </div>
+</section>
+
+<section class="doc" id="card">
+  <span class="rg-overline">Components</span>
+  <h2 class="rg-h2">Card &amp; stat</h2>
+  <p class="lead">Cards group one idea. Stats are compact scroll-row tiles. The metric pattern centres one big number.</p>
+  <div class="comp">
+    <div class="stage">
+      <div class="rg-card" style="width:300px"><div class="rg-metric"><p class="rg-overline">Focused today</p><b>4<small>h</small>38<small>m</small></b></div>
+        <div class="rg-legend" style="justify-content:center;margin-top:14px"><span><i style="background:var(--rg-data-focus)"></i>Focus 4h 38m</span><span><i style="background:var(--rg-data-distracted)"></i>Distracted 1h 12m</span></div></div>
+      <div style="display:flex;gap:10px"><div class="rg-stat"><span>Best day</span><b>6h 12m</b></div><div class="rg-stat"><span>Streak</span><b>12 days</b></div></div>
+    </div>
+    <div class="code"><pre>&lt;div class="rg-card"&gt;
+  &lt;div class="rg-metric"&gt;&lt;p class="rg-overline"&gt;Focused today&lt;/p&gt;&lt;b&gt;4&lt;small&gt;h&lt;/small&gt;38&lt;small&gt;m&lt;/small&gt;&lt;/b&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class="rg-stat"&gt;&lt;span&gt;Best day&lt;/span&gt;&lt;b&gt;6h 12m&lt;/b&gt;&lt;/div&gt;</pre></div>
+  </div>
+</section>
+
+<section class="doc" id="tile">
+  <span class="rg-overline">Components</span>
+  <h2 class="rg-h2">Feature tile</h2>
+  <p class="lead">Square quick-setting tiles from the Start focus sheet. Tap to toggle; on = solid green.</p>
+  <div class="comp">
+    <div class="stage"><div style="display:grid;grid-template-columns:repeat(2,160px);gap:10px">
+      <button class="rg-tile" aria-pressed="false" data-press><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><div><b>Ultra focus</b><br><span>Can&rsquo;t be paused</span></div></button>
+      <button class="rg-tile" aria-pressed="false"><div class="rg-apps"><span style="background:#F2A65A">Y</span><span style="background:#C9CDC7">I</span><span style="background:#9BEA7B">G</span></div><div><b>Blocked apps</b><br><span>3 apps</span></div></button>
+    </div></div>
+    <div class="code"><pre>&lt;button class="rg-tile" aria-pressed="false"&gt;…&lt;b&gt;Ultra focus&lt;/b&gt;&lt;span&gt;Can’t be paused&lt;/span&gt;&lt;/button&gt;</pre></div>
+  </div>
+</section>
+
+<section class="doc" id="list">
+  <span class="rg-overline">Components</span>
+  <h2 class="rg-h2">List, stepper, switch</h2>
+  <p class="lead">Settings inside sheets: a rounded list group with 56px rows. Values on the right are the control.</p>
+  <div class="comp">
+    <div class="stage col">
+      <div class="rg-list">
+        <div class="rg-row"><span>Focus length</span><button class="rg-row__value" aria-expanded="false" data-press-exp>25 min <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
+        <div class="rg-row"><span>Rounds</span><div class="rg-stepper" data-stepper><button aria-label="Fewer">&minus;</button><output>4</output><button aria-label="More">+</button></div></div>
+        <div class="rg-row"><span>Auto-start breaks</span><button class="rg-switch" role="switch" aria-checked="true" aria-label="Auto-start breaks" data-switch></button></div>
+      </div>
+    </div>
+    <div class="code"><pre>&lt;div class="rg-list"&gt;
+  &lt;div class="rg-row"&gt;&lt;span&gt;Rounds&lt;/span&gt;
+    &lt;div class="rg-stepper"&gt;&lt;button&gt;−&lt;/button&gt;&lt;output&gt;4&lt;/output&gt;&lt;button&gt;+&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;
+  &lt;div class="rg-row"&gt;&lt;span&gt;Auto-start breaks&lt;/span&gt;
+    &lt;button class="rg-switch" role="switch" aria-checked="true"&gt;&lt;/button&gt;&lt;/div&gt;
+&lt;/div&gt;</pre></div>
+  </div>
+</section>
+
+<section class="doc" id="option">
+  <span class="rg-overline">Components</span>
+  <h2 class="rg-h2">Choice option</h2>
+  <p class="lead">Large single-select rows for onboarding questions. 72px tall, the whole row is the target.</p>
+  <div class="comp">
+    <div class="stage col" role="radiogroup" data-radio>
+      <button class="rg-option" role="radio" aria-checked="true"><span class="rg-option__icon">📸</span>Instagram<span class="rg-option__radio"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#14260E" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span></button>
+      <button class="rg-option" role="radio" aria-checked="false"><span class="rg-option__icon">👫</span>A friend told me<span class="rg-option__radio"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#14260E" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span></button>
+    </div>
+    <div class="code"><pre>&lt;div role="radiogroup"&gt;
+  &lt;button class="rg-option" role="radio" aria-checked="true"&gt;
+    &lt;span class="rg-option__icon"&gt;📸&lt;/span&gt;Instagram&lt;span class="rg-option__radio"&gt;✓&lt;/span&gt;
+  &lt;/button&gt;
+&lt;/div&gt;</pre></div>
+  </div>
+</section>
+
+<section class="doc" id="ring">
+  <span class="rg-overline">Components</span>
+  <h2 class="rg-h2">Progress ring</h2>
+  <p class="lead">The signature element: session countdown and the day&rsquo;s focus. Drag the slider to see it animate.</p>
+  <div class="comp">
+    <div class="stage">
+      <div class="rg-ring" id="ringDemo"><svg viewBox="0 0 100 100"><circle class="track" cx="50" cy="50" r="44" stroke-width="7"/><circle class="value" cx="50" cy="50" r="44" stroke-width="7" pathLength="100" stroke-dasharray="100" stroke-dashoffset="35"/></svg>
+        <div class="rg-ring__center"><span>Focus</span><b id="ringTime">16:15</b><span>Ends at 12:45 PM</span></div></div>
+      <input type="range" min="0" max="100" value="65" id="ringIn" aria-label="Progress" style="accent-color:var(--rg-accent);width:180px">
+    </div>
+    <div class="code"><pre>&lt;div class="rg-ring" style="--rg-ring-size:220px"&gt;
+  &lt;svg viewBox="0 0 100 100"&gt;
+    &lt;circle class="track" cx="50" cy="50" r="44" stroke-width="7"/&gt;
+    &lt;circle class="value" cx="50" cy="50" r="44" stroke-width="7" pathLength="100" stroke-dasharray="100" stroke-dashoffset="35"/&gt;
+  &lt;/svg&gt;
+  &lt;div class="rg-ring__center"&gt;&lt;b&gt;16:15&lt;/b&gt;&lt;/div&gt;
+&lt;/div&gt;</pre></div>
+  </div>
+</section>
+
+<section class="doc" id="data">
+  <span class="rg-overline">Components</span>
+  <h2 class="rg-h2">Day bar &amp; legend</h2>
+  <p class="lead">The whole day as one bar. Always in the same order and colours as the ring: focus, distracted, other.</p>
+  <div class="comp">
+    <div class="stage col">
+      <div class="rg-daybar"><i class="f" style="width:38%"></i><i class="d" style="width:14%"></i><i class="o" style="width:22%"></i></div>
+      <div class="rg-legend"><span><i style="background:var(--rg-data-focus)"></i>Focused</span><span><i style="background:var(--rg-data-distracted)"></i>Distracted</span><span><i style="background:var(--rg-data-other)"></i>Other</span><span><i style="background:var(--rg-data-empty)"></i>Not used</span></div>
+    </div>
+    <div class="code"><pre>&lt;div class="rg-daybar"&gt;&lt;i class="f" style="width:38%"&gt;&lt;/i&gt;&lt;i class="d" style="width:14%"&gt;&lt;/i&gt;&lt;i class="o" style="width:22%"&gt;&lt;/i&gt;&lt;/div&gt;</pre></div>
+  </div>
+</section>
+
+<section class="doc" id="rounds">
+  <span class="rg-overline">Components</span>
+  <h2 class="rg-h2">Rounds &amp; story bar</h2>
+  <p class="lead">Rounds show Pomodoro progress under the ring. The story bar fills over 7s per onboarding screen.</p>
+  <div class="comp">
+    <div class="stage col">
+      <div class="rg-rounds" style="justify-content:center"><i class="is-done"></i><i class="is-done"></i><i class="is-current"></i><i></i></div>
+      <div class="rg-story" id="storyDemo"><i class="is-done"><b></b></i><i class="is-done"><b></b></i><i class="is-current"><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
+    </div>
+    <div class="code"><pre>&lt;div class="rg-rounds"&gt;&lt;i class="is-done"&gt;&lt;/i&gt;&lt;i class="is-current"&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;/div&gt;
+&lt;div class="rg-story"&gt;&lt;i class="is-done"&gt;&lt;b&gt;&lt;/b&gt;&lt;/i&gt;&lt;i class="is-current"&gt;&lt;b&gt;&lt;/b&gt;&lt;/i&gt;&lt;i&gt;&lt;b&gt;&lt;/b&gt;&lt;/i&gt;&lt;/div&gt;</pre></div>
+  </div>
+</section>
+
+<section class="doc" id="tooltip">
+  <span class="rg-overline">Components</span>
+  <h2 class="rg-h2">Tooltip &amp; toast</h2>
+  <p class="lead">Tooltips explain one chart point. Toasts confirm a quiet action and leave by themselves.</p>
+  <div class="comp">
+    <div class="stage">
+      <div class="rg-tooltip"><span>Wednesday</span><b>5h 20m</b><em>+1h 04m vs avg</em></div>
+      <div class="rg-toast"><i>✓</i>Evening Study added to your plan</div>
+    </div>
+    <div class="code"><pre>&lt;div class="rg-tooltip"&gt;&lt;span&gt;Wednesday&lt;/span&gt;&lt;b&gt;5h 20m&lt;/b&gt;&lt;em&gt;+1h 04m vs avg&lt;/em&gt;&lt;/div&gt;
+&lt;div class="rg-toast"&gt;&lt;i&gt;✓&lt;/i&gt;Evening Study added to your plan&lt;/div&gt;</pre></div>
+  </div>
+</section>
+
+<section class="doc" id="sheet">
+  <span class="rg-overline">Components</span>
+  <h2 class="rg-h2">Bottom sheet</h2>
+  <p class="lead">The Start focus flow. Composed entirely from the components above: segmented control, list, tiles and one primary button.</p>
+  <div class="comp">
+    <div class="stage"><div class="phone-mini"><div style="height:60px;background:linear-gradient(var(--rg-bg-app),var(--rg-bg-scrim))"></div>
+      <div class="rg-sheet">
+        <div class="rg-sheet__grabber"></div>
+        <p class="rg-sheet__title">Start focus</p>
+        <div class="rg-seg" role="tablist" data-seg><button role="tab" aria-selected="false">Timer</button><button role="tab" aria-selected="true">Pomodoro</button><button role="tab" aria-selected="false">Stopwatch</button></div>
+        <div class="rg-list"><div class="rg-row"><span>Focus length</span><button class="rg-row__value">25 min</button></div><div class="rg-row"><span>Rounds</span><div class="rg-stepper" data-stepper><button>&minus;</button><output>4</output><button>+</button></div></div></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button class="rg-tile" style="height:110px" aria-pressed="true" data-press><b>Ultra focus</b><span>On</span></button><button class="rg-tile" style="height:110px"><b>Blocked apps</b><span>3 apps</span></button></div>
+        <button class="rg-btn rg-btn--primary rg-btn--block">Start 4 &times; 25 min</button>
+      </div></div></div>
+    <div class="code"><pre>&lt;div class="rg-sheet"&gt;
+  &lt;div class="rg-sheet__grabber"&gt;&lt;/div&gt;
+  &lt;p class="rg-sheet__title"&gt;Start focus&lt;/p&gt;
+  &lt;div class="rg-seg"&gt;…&lt;/div&gt;  &lt;div class="rg-list"&gt;…&lt;/div&gt;
+  &lt;button class="rg-btn rg-btn--primary rg-btn--block"&gt;Start&lt;/button&gt;
+&lt;/div&gt;</pre></div>
+  </div>
+</section>
+</main>
+<div id="copied" class="rg-toast"><i>✓</i><span>Copied</span></div>
+
+<script>
+var css=getComputedStyle(document.documentElement);function v(n){return css.getPropertyValue(n).trim();}
+var PRIM=[['Green',['200','300','400','500','600','700','800','900','950'],'green'],['Amber',['300','900'],'amber'],['Red',['300'],'red'],
+  ['Neutral',['0','50','100','200','300','400','500','600','650','700','750','800','850','870','900','950','1000'],'neutral']];
+document.getElementById('prims').innerHTML=PRIM.map(function(g){return '<p class="rg-caption" style="margin:14px 0 8px;font-weight:700;color:var(--rg-text-secondary)">'+g[0]+'</p><div class="ramp">'+
+  g[1].map(function(s){var n='--rg-'+g[2]+'-'+s;return '<button class="sw" data-copy="'+n+'"><div class="chip" style="background:var('+n+')"></div><b>'+g[2]+'-'+s+'</b><code>'+v(n)+'</code></button>';}).join('')+'</div>';}).join('');
+var SEM=[['Surface',[['--rg-bg-app','Screen background'],['--rg-bg-surface','Cards, stats, options'],['--rg-bg-surface-raised','Bottom sheets'],['--rg-bg-control','Segmented, lists, secondary button'],['--rg-bg-control-strong','Steppers, tooltips, tracks'],['--rg-bg-icon','Icon buttons, chips']]],
+  ['Text',[['--rg-text-primary','Headings, values'],['--rg-text-secondary','Supporting copy'],['--rg-text-tertiary','Labels, inactive tabs'],['--rg-text-muted','Overlines, captions'],['--rg-text-disabled','Disabled, hints'],['--rg-text-on-cream','Text on primary button']]],
+  ['Action & accent',[['--rg-action-primary-bg','The one primary button'],['--rg-accent','Selected, links, success'],['--rg-accent-strong','Completed state'],['--rg-accent-tint','Selected background'],['--rg-action-locked-bg','Ultra focus locked bar'],['--rg-accent-gradient','CTA disc, logo, shield']]],
+  ['Data',[['--rg-data-focus','Focused time'],['--rg-data-focus-done','Completed rounds'],['--rg-data-distracted','Distracted time'],['--rg-data-other','Other phone use'],['--rg-data-empty','Unused, tracks'],['--rg-status-danger','Destructive only']]],
+  ['Border',[['--rg-border-subtle','Card outlines'],['--rg-border-default','Row dividers, sheet edge'],['--rg-border-strong','Radio rings, grabber']]]];
+document.getElementById('sems').innerHTML=SEM.map(function(g){return '<div class="rg-card"><p class="rg-overline" style="margin-bottom:6px">'+g[0]+'</p><table class="tok"><tbody>'+
+  g[1].map(function(t){return '<tr><td><div class="s" style="background:var('+t[0]+')"></div></td><td><button data-copy="'+t[0]+'">'+t[0]+'</button><br>'+t[1]+'</td></tr>';}).join('')+'</tbody></table></div>';}).join('');
+var TY=[['display','16:15','Session timer'],['h1','Block distractions','Onboarding & marketing'],['h2','Your plan, built in seconds','Screen titles'],['h3','Focus insights','Page headers'],['title','Start focus','Sheet & card titles'],
+  ['button','Start focus','Buttons'],['body','Evening Study starts in 5h 40m.','Body copy, rows'],['label','Focus length','Labels, solid segments'],['caption','Ends at 12:45 PM','Secondary info'],['small','Distracted 1h 12m','Legends'],['overline','Focused today','Section labels'],['micro','Best day','Stat labels']];
+document.getElementById('types').innerHTML=TY.map(function(t){var tr=v('--rg-track-'+t[0]);var up=/overline|micro/.test(t[0]);
+  return '<div class="typerow"><div><b class="rg-label">'+t[0]+'</b><br><span class="rg-caption">'+t[2]+'</span></div><div style="font:var(--rg-type-'+t[0]+');'+(tr?'letter-spacing:'+tr+';':'')+(up?'text-transform:uppercase;color:var(--rg-text-muted)':'')+'">'+t[1]+'</div><code>--rg-type-'+t[0]+'<br>'+v('--rg-type-'+t[0]).replace(/\s+(var\(|['"]).*$/,'')+'</code></div>';}).join('');
+document.getElementById('spaces').innerHTML=['0-5','1','1-5','2','2-5','3','4','5','6','7','8','10'].map(function(s){var n='--rg-space-'+s;return '<div><code>'+n+'</code><i style="width:calc(var('+n+') * 4)"></i>'+v(n)+'</div>';}).join('');
+document.getElementById('radii').innerHTML=['xs','sm','md','lg','xl','2xl','3xl','pill'].map(function(s){var n='--rg-radius-'+s;return '<div style="border-radius:var('+n+')">'+n+'<br>'+v(n)+'</div>';}).join('');
+
+/* copy tokens */
+var toast=document.getElementById('copied'),tt;
+document.addEventListener('click',function(e){var b=e.target.closest('[data-copy]');if(!b)return;var t='var('+b.dataset.copy+')';
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(function(){});toast.querySelector('span').textContent='Copied '+t;toast.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove('on');},1400);});
+/* live demos */
+document.querySelectorAll('[data-seg]').forEach(function(g){g.addEventListener('click',function(e){var b=e.target.closest('[role=tab]');if(!b)return;[].forEach.call(g.children,function(x){x.setAttribute('aria-selected',x===b);});});});
+document.querySelectorAll('[data-radio]').forEach(function(g){g.addEventListener('click',function(e){var b=e.target.closest('[role=radio]');if(!b)return;g.querySelectorAll('[role=radio]').forEach(function(x){x.setAttribute('aria-checked',x===b);});});});
+document.querySelectorAll('[data-switch]').forEach(function(s){s.onclick=function(){s.setAttribute('aria-checked',s.getAttribute('aria-checked')!=='true');};});
+document.querySelectorAll('.rg-tile').forEach(function(s){s.addEventListener('click',function(){s.setAttribute('aria-pressed',s.getAttribute('aria-pressed')!=='true');});});
+document.querySelectorAll('[data-press-exp]').forEach(function(s){s.onclick=function(){s.setAttribute('aria-expanded',s.getAttribute('aria-expanded')!=='true');};});
+document.querySelectorAll('[data-stepper]').forEach(function(st){var o=st.querySelector('output'),b=st.querySelectorAll('button');
+  function set(n){n=Math.max(1,Math.min(8,n));o.textContent=n;b[0].disabled=n<=1;b[1].disabled=n>=8;}
+  b[0].onclick=function(){set(+o.textContent-1);};b[1].onclick=function(){set(+o.textContent+1);};});
+var ri=document.getElementById('ringIn'),rv=document.querySelector('#ringDemo .value'),rt=document.getElementById('ringTime');
+ri.oninput=function(){rv.setAttribute('stroke-dashoffset',100-ri.value);var s=Math.round(25*60*ri.value/100);rt.textContent=Math.floor(s/60)+':'+('0'+s%60).slice(-2);};ri.oninput();
+document.querySelectorAll('.motion .rg-card').forEach(function(c){c.onclick=function(){var i=c.querySelector('.track i');i.style.transition='none';i.style.transform='translateX(0)';i.offsetWidth;
+  i.style.transition='transform var('+c.dataset.dur+') var('+c.dataset.ease+')';i.style.transform='translateX('+(c.querySelector('.track').offsetWidth-16)+'px)';};});
+setInterval(function(){var s=document.getElementById('storyDemo'),c=s.querySelector('.is-current');c.classList.remove('is-current');c.offsetWidth;c.classList.add('is-current');},7200);
+/* nav highlight */
+var links=[].slice.call(document.querySelectorAll('aside a.nav[href^="#"]'));
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)links.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id);});});},{rootMargin:'-40% 0px -55% 0px'});
+document.querySelectorAll('section.doc').forEach(function(s){io.observe(s);});
+</script>
+</body>
+</html>

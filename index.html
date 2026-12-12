@@ -101,7 +101,7 @@ header nav a.on{color:var(--g1);background:rgba(155,234,123,.1)}
 </style>
 </head>
 <body>
-<header><div class="in"><a class="brand" href="#top"><i></i>Regain redesign</a><nav><a href="#problem">Problem</a><a href="#overview">New home</a><a href="#ring">Ring</a><a href="#insights">Insights</a><a href="#sheet">Start focus</a><a href="#session">Session</a><a href="#widgets">Widgets</a><a href="#onboarding">Onboarding</a><a href="#visual">Visual system</a><a href="#impact">Impact</a></nav><div class="ctas"><a class="cta" href="prototype/">Try the prototype</a><a class="cta cta2" href="prototype/onboarding.html">Try onboarding screens</a></div></div><div class="bar" id="bar"></div></header>
+<header><div class="in"><a class="brand" href="#top"><i></i>Regain redesign</a><nav><a href="#problem">Problem</a><a href="#overview">New home</a><a href="#ring">Ring</a><a href="#insights">Insights</a><a href="#sheet">Start focus</a><a href="#session">Session</a><a href="#widgets">Widgets</a><a href="#onboarding">Onboarding</a><a href="#visual">Visual system</a><a href="design-system/">Design system ↗</a><a href="#impact">Impact</a></nav><div class="ctas"><a class="cta" href="prototype/">Try the prototype</a><a class="cta cta2" href="prototype/onboarding.html">Try onboarding screens</a></div></div><div class="bar" id="bar"></div></header>
 <main>
 <section id="top" class="slide reveal" style="align-items:center;gap:40px">
   <div class="col" style="flex:0 0 360px">
@@ -352,6 +352,7 @@ header nav a.on{color:var(--g1);background:rgba(155,234,123,.1)}
   <div>
     <span class="kicker">Visual system</span>
     <h2>Calmer, consistent, unmistakably Regain</h2>
+    <p class="lead" style="margin-top:10px"><a href="design-system/" style="color:var(--g1);font-weight:700;text-decoration:none">Open the full design system: tokens and components &rarr;</a></p>
   </div>
   <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px">
     <div class="col" style="gap:10px"><div class="swatch" style="background:var(--g1)"></div><b>Light green</b><span style="color:var(--muted);font-size:14px">Focused time · main accent</span></div>
@@ -399,7 +400,7 @@ header nav a.on{color:var(--g1);background:rgba(155,234,123,.1)}
   <div class="foot">Prototype screens use sample data · <a href="prototype/">Open the interactive prototype →</a></div>
 </section>
 </main>
-<footer class="site-foot"><span>Regain redesign concept · All screens use sample data</span><span><a href="prototype/">Interactive prototype</a> · <a href="prototype/widgets.html">Widgets</a> · <a href="prototype/onboarding.html">Onboarding animation screens</a></span></footer>
+<footer class="site-foot"><span>Regain redesign concept · All screens use sample data</span><span><a href="prototype/">Interactive prototype</a> · <a href="prototype/widgets.html">Widgets</a> · <a href="prototype/onboarding.html">Onboarding animation screens</a> · <a href="design-system/">Design system</a></span></footer>
 <script>
 var secs=[].slice.call(document.querySelectorAll('.slide'));
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.12});
